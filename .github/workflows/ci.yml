@@ -25,7 +25,24 @@ jobs:
           name: localride-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
+  backend_presence:
+    runs-on: ubuntu-latest
+    outputs:
+      has_backend: ${{ steps.detect.outputs.has_backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: detect
+        shell: bash
+        run: |
+          if [ -f backend/pom.xml ]; then
+            echo "has_backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
   backend:
+    needs: backend_presence
+    if: ${{ needs.backend_presence.outputs.has_backend == 'true' }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -54,6 +71,5 @@ jobs:
           java-version: "17"
           cache: maven
       - name: Verify backend
-        if: ${{ hashFiles('backend/pom.xml') != '' }}
         working-directory: backend
         run: mvn --batch-mode verify
