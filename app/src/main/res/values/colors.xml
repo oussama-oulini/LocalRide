@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-<!-- Couleurs principales -->
+   <!-- Couleurs principales -->
     <color name="primary">#1F6F78</color>
     <color name="primary_dark">#14525A</color>
     <color name="primary_light">#E3F1F2</color>
