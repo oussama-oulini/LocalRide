@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : shape_spinner.xml
+ Description : Fond de la liste déroulante (shape + flèche)
+ Responsable(s) :
+ - Kharas Nouamane
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/white" />
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="@color/border" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/ic_arrow_drop_down"
+        android:gravity="center_vertical|end"
+        android:right="10dp"
+        android:width="24dp"
+        android:height="24dp" />
+</layer-list>
