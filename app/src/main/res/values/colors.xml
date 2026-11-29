@@ -2,4 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+<!-- Couleurs principales -->
+    <color name="primary">#1F6F78</color>
+    <color name="primary_dark">#14525A</color>
+    <color name="primary_light">#E3F1F2</color>
+    <color name="accent">#F5A623</color>
+
+    <!-- Fonds et surfaces -->
+    <color name="background">#F5F8F9</color>
+    <color name="surface">#FFFFFF</color>
+
+    <!-- Textes -->
+    <color name="text_primary">#1A2B2E</color>
+    <color name="text_secondary">#5F7377</color>
+    <color name="text_hint">#98A9AC</color>
+
+    <!-- Bordures et états -->
+    <color name="border">#D0DBDD</color>
+    <color name="disabled_bg">#EEF2F3</color>
+    <color name="disabled_text">#A7B4B6</color>
+    <color name="error">#D93025</color>
+    <color name="success">#2E8B57</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
 </resources>

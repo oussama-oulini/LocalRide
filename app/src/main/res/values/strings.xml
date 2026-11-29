@@ -1,3 +1,84 @@
 <resources>
     <string name="app_name">LocalRide</string>
+    <!-- Commun -->
+    <string name="role_passager">Passager</string>
+    <string name="role_chauffeur">Chauffeur</string>
+    <string name="currency">MAD</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annuler</string>
+    <string name="confirm">Confirmer</string>
+    <string name="back">Retour</string>
+
+    <!-- Inscription (RegisterActivity) -->
+    <string name="register_title">Créer un compte</string>
+    <string name="register_header">Rejoignez LocalRide</string>
+    <string name="register_subtitle">Renseignez vos informations pour commencer.</string>
+    <string name="hint_last_name">Nom</string>
+    <string name="hint_first_name">Prénom</string>
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_phone">Téléphone (ex : 0612345678)</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="hint_confirm_password">Confirmer le mot de passe</string>
+    <string name="register_role_label">Je suis :</string>
+    <string name="register_driver_section">Informations du véhicule</string>
+    <string name="hint_seats">Nombre de places (1 à 8)</string>
+    <string name="hint_plate">Plaque d\'immatriculation</string>
+    <string name="register_terms">J\'accepte les conditions d\'utilisation</string>
+    <string name="register_button">S\'inscrire</string>
+    <string name="register_have_account">Déjà un compte ? Se connecter</string>
+    <string name="register_success">Compte créé avec succès. Connectez-vous.</string>
+    <string name="error_required">Champ obligatoire</string>
+    <string name="error_email">Adresse e-mail invalide</string>
+    <string name="error_phone">Numéro invalide (ex : 0612345678)</string>
+    <string name="error_password_length">6 caractères minimum</string>
+    <string name="error_password_match">Les mots de passe ne correspondent pas</string>
+    <string name="error_seats">Entrez un nombre entre 1 et 8</string>
+    <string name="error_terms">Vous devez accepter les conditions</string>
+
+    <!-- Profil (ProfileActivity) -->
+    <string name="profile_title">Mon profil</string>
+    <string name="profile_more">Plus d\'options</string>
+    <string name="profile_change_photo">Changer la photo</string>
+    <string name="profile_photo_soon">Changement de photo : bientôt disponible</string>
+    <string name="profile_rating_value">%1$.1f / 5</string>
+    <string name="profile_info_section">Informations personnelles</string>
+    <string name="hint_full_name">Nom complet</string>
+    <string name="profile_alerts_section">Préférences d\'alerte</string>
+    <string name="profile_vibration">Vibration « Je suis proche »</string>
+    <string name="profile_notification">Notifications de course</string>
+    <string name="profile_save">Enregistrer</string>
+    <string name="profile_saved">Profil mis à jour</string>
+    <string name="profile_edit_enabled">Modification activée : changez vos informations puis enregistrez</string>
+    <string name="profile_pref_on">%1$s : activé</string>
+    <string name="profile_pref_off">%1$s : désactivé</string>
+    <string name="menu_edit">Modifier</string>
+    <string name="menu_history">Historique</string>
+    <string name="menu_profile">Mon profil</string>
+    <string name="menu_logout">Déconnexion</string>
+    <string name="logout_title">Déconnexion</string>
+    <string name="logout_message">Voulez-vous vraiment vous déconnecter ?</string>
+    <string name="default_username">Utilisateur</string>
+
+    <!-- Envoi d'une offre (CounterOfferActivity) -->
+    <string name="offer_title">Envoyer une offre</string>
+    <string name="offer_request_section">Détail de la demande</string>
+    <string name="offer_route">Trajet</string>
+    <string name="offer_vehicle">Véhicule</string>
+    <string name="offer_options">Options</string>
+    <string name="offer_passenger_price">Prix du passager</string>
+    <string name="offer_passenger_rating">Note du passager</string>
+    <string name="offer_price_section">Votre offre</string>
+    <string name="offer_price_hint">Prix de l\'offre (MAD)</string>
+    <string name="offer_min_price">Minimum : %1$s MAD (prix proposé par le passager)</string>
+    <string name="offer_quick_5">+5</string>
+    <string name="offer_quick_10">+10</string>
+    <string name="offer_quick_20">+20</string>
+    <string name="offer_send">Envoyer l\'offre</string>
+    <string name="offer_error_empty">Saisissez un prix</string>
+    <string name="offer_error_invalid">Prix invalide</string>
+    <string name="offer_error_low">Le prix doit être au moins %1$s MAD</string>
+    <string name="offer_sent">Offre de %1$s MAD envoyée au passager</string>
+    <string name="offer_none_options">Aucune</string>
+    <string name="price_format">%1$s MAD</string>
+
 </resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : shape_role_chip.xml
+ Description : Shape du badge de rôle (Passager / Chauffeur)
+ Responsable(s) :
+ - Kharas Nouamane
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/primary_light" />
+    <corners android:radius="20dp" />
+</shape>
