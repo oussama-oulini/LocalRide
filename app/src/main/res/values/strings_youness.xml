@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : strings_youness.xml
+ Description : Textes des écrans de suivi de course, historique des courses et demandes du chauffeur
+ Responsable(s) :
+ - Youness BOUSWIR
+-->
+<resources>
+
+    <!-- Suivi GPS (LiveTrackingActivity) -->
+    <string name="tracking_title">Suivi de la course</string>
+    <string name="tracking_map_hint">Carte simulée · Marrakech</string>
+    <string name="tracking_status_on_way">Chauffeur en route</string>
+    <string name="tracking_status_nearby">Chauffeur à proximité</string>
+    <string name="tracking_status_arrived">Chauffeur arrivé</string>
+    <string name="tracking_distance">Distance restante : %1$s km</string>
+    <string name="tracking_duration">Durée estimée : %1$d min</string>
+    <string name="tracking_driver_name">Chauffeur : %1$s</string>
+    <string name="tracking_passenger_name">Passager : %1$s</string>
+    <string name="tracking_destination">Destination : %1$s</string>
+    <string name="tracking_btn_nearby">Je suis proche</string>
+    <string name="tracking_btn_end">Terminer la course</string>
+    <string name="tracking_btn_cancel">Annuler la course</string>
+    <string name="tracking_nearby_sent">Passager prévenu : vous êtes proche</string>
+    <string name="tracking_arrived">Vous êtes arrivé à destination</string>
+    <string name="tracking_cancel_title">Annuler la course ?</string>
+    <string name="tracking_cancel_message">Votre note passera de %1$.1f à %2$.1f (-0,2 étoile).</string>
+    <string name="tracking_cancel_confirm">Oui, annuler</string>
+    <string name="tracking_end_title">Fin de course</string>
+    <string name="tracking_end_message">Notez %1$s</string>
+
+    <!-- Historique des courses (RideHistoryActivity) -->
+    <string name="history_title">Historique des courses</string>
+    <string name="history_empty">Aucune course pour le moment</string>
+    <string name="history_today">Aujourd\'hui</string>
+    <string name="history_route_to">Vers %1$s</string>
+    <string name="history_status_done">Terminée</string>
+    <string name="history_status_cancelled">Annulée</string>
+    <string name="history_item_line">%1$s · %2$s · %3$s</string>
+    <string name="history_dialog_title">Détail de la course</string>
+    <string name="history_dialog_message">Avec : %1$s\nPrix : %2$s\nDurée : %3$s\nStatut : %4$s\nVotre note : %5$s</string>
+    <string name="history_duration">%1$d min</string>
+    <string name="history_duration_none">Non disponible</string>
+    <string name="history_rating_none">Non noté</string>
+
+    <!-- Demandes des passagers (DriverRequestsActivity) -->
+    <string name="requests_title">Demandes des passagers</string>
+    <string name="requests_list_section">Demandes publiées</string>
+    <string name="requests_empty">Aucune demande pour le moment</string>
+    <string name="requests_item_line">%1$s · %2$s · ★ %3$.1f</string>
+    <string name="requests_offered_badge">Offre envoyée</string>
+    <string name="requests_accepted_title">Demande acceptée</string>
+    <string name="requests_accepted_info">%1$s · Votre offre : %2$s</string>
+    <string name="requests_start">Démarrer la course</string>
+    <string name="requests_option_ac">Climatisation</string>
+    <string name="requests_option_luggage">Bagages</string>
+
+</resources>
