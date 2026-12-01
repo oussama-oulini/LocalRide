@@ -81,4 +81,80 @@
     <string name="offer_none_options">Aucune</string>
     <string name="price_format">%1$s MAD</string>
 
+    <!-- Connexion (LoginActivity) - Safouane NAIM -->
+    <string name="login_tagline">Vos trajets à Marrakech, au juste prix</string>
+    <string name="login_header">Connexion</string>
+    <string name="login_subtitle">Connectez-vous pour continuer.</string>
+    <string name="login_button">Se connecter</string>
+    <string name="login_no_account">Pas encore de compte ?</string>
+    <string name="login_create_account">Créer un compte</string>
+    <string name="login_demo_accounts">Comptes de démonstration (mot de passe : 123456)\npassager@localride.ma · chauffeur@localride.ma</string>
+    <string name="login_error_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="login_welcome">Bienvenue, %1$s !</string>
+
+    <!-- Choix du véhicule (VehicleChoiceActivity) - Safouane NAIM -->
+    <string name="vehicle_title">Choix du véhicule</string>
+    <string name="vehicle_trip_section">Votre trajet</string>
+    <string name="vehicle_list_section">Type de véhicule</string>
+    <string name="vehicle_options_section">Options</string>
+    <string name="vehicle_price_section">Votre prix</string>
+    <string name="vehicle_route_format">%1$s → %2$s</string>
+    <string name="vehicle_trip_details">%1$s km · %2$s · %3$s à %4$s</string>
+    <string name="vehicle_default_date">Aujourd\'hui</string>
+    <string name="vehicle_default_time">maintenant</string>
+    <string name="vehicle_desc_moto">Rapide, idéal pour un trajet seul</string>
+    <string name="vehicle_desc_eco">Petite voiture, le meilleur prix</string>
+    <string name="vehicle_desc_comfort">Voiture récente et spacieuse</string>
+    <string name="vehicle_desc_taxi">Petit taxi de la ville</string>
+    <string name="vehicle_desc_van">Pour les groupes et les bagages</string>
+    <string name="vehicle_reference_short">Réf. %1$s MAD</string>
+    <string name="vehicle_unavailable">—</string>
+    <string name="vehicle_none_available">Aucun véhicule disponible pour ce nombre de passagers</string>
+    <string name="option_air_conditioning">Climatisation</string>
+    <string name="option_luggage">Bagages</string>
+    <string name="option_child_seat">Siège enfant</string>
+    <string name="option_pets">Animaux</string>
+    <string name="vehicle_options_prices">Climatisation +5 · Bagages +5 · Siège enfant +10 · Animaux +10 MAD</string>
+    <string name="vehicle_reference_price">Prix de référence</string>
+    <string name="vehicle_proposed_price">Prix proposé</string>
+    <string name="vehicle_percent_min" formatted="false">70 %</string>
+    <string name="vehicle_percent_max" formatted="false">150 %</string>
+    <string name="vehicle_percent_format">%1$d %%</string>
+    <string name="vehicle_hint_low">Prix bas : moins de chauffeurs risquent d\'accepter</string>
+    <string name="vehicle_hint_fair">Prix juste : proche du prix de référence</string>
+    <string name="vehicle_hint_high">Prix attractif : réponse plus rapide des chauffeurs</string>
+    <string name="vehicle_publish">Publier la demande</string>
+    <string name="vehicle_published">Demande publiée à %1$s MAD</string>
+    <plurals name="vehicle_seats">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <plurals name="vehicle_too_small">
+        <item quantity="one">%1$d place : trop petit</item>
+        <item quantity="other">%1$d places : trop petit</item>
+    </plurals>
+    <plurals name="vehicle_passengers">
+        <item quantity="one">%1$d passager</item>
+        <item quantity="other">%1$d passagers</item>
+    </plurals>
+
+    <!-- Négociation (NegotiationActivity) - Safouane NAIM -->
+    <string name="negotiation_title">Offre du chauffeur</string>
+    <string name="negotiation_driver_photo">Photo du chauffeur</string>
+    <string name="negotiation_vehicle_format">%1$s · %2$s</string>
+    <string name="negotiation_offer_section">Prix proposé par le chauffeur</string>
+    <string name="negotiation_price_higher">Votre prix : %1$s MAD (+%2$s MAD)</string>
+    <string name="negotiation_price_equal">Égal à votre prix (%1$s MAD)</string>
+    <string name="negotiation_trip_section">Résumé du trajet</string>
+    <string name="negotiation_when">Départ</string>
+    <string name="negotiation_datetime_format">%1$s à %2$s</string>
+    <string name="negotiation_distance">Distance</string>
+    <string name="negotiation_distance_format">%1$s km</string>
+    <string name="negotiation_accept">Accepter</string>
+    <string name="negotiation_refuse">Refuser</string>
+    <string name="negotiation_dialog_title">Confirmer la course</string>
+    <string name="negotiation_dialog_message">Accepter l\'offre de %1$s pour %2$s MAD ?</string>
+    <string name="negotiation_accepted">Course confirmée avec %1$s</string>
+    <string name="negotiation_refused">Offre refusée</string>
+
 </resources>
