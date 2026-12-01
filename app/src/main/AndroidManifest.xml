@@ -26,6 +26,11 @@
         <activity android:name=".RegisterActivity" android:exported="false" />
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".CounterOfferActivity" android:exported="false" />
+
+        <!-- Oussama OULINI : mes écrans -->
+        <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".RideRequestActivity" android:exported="false" />
+        <activity android:name=".DriverOffersActivity" android:exported="false" />
     </application>
 
 </manifest>
