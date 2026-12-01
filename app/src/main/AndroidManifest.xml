@@ -13,6 +13,12 @@
         android:theme="@style/Theme.LocalRide">
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Safouane NAIM : mes écrans (LoginActivity = écran de lancement) -->
+        <activity
+            android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -21,6 +27,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".VehicleChoiceActivity" android:exported="false" />
+        <activity android:name=".NegotiationActivity" android:exported="false" />
 
         <!-- Nouamane Kharas : mes écrans -->
         <activity android:name=".RegisterActivity" android:exported="false" />

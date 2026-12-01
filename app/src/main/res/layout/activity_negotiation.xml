@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : activity_negotiation.xml
+ Description : Interface graphique de l'offre d'un chauffeur (photo, note, véhicule, prix, accepter / refuser)
+ Responsable(s) :
+ - Safouane NAIM
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.LocalRide.Toolbar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:title="@string/negotiation_title" />
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Carte du chauffeur : photo, nom, note, véhicule -->
+            <LinearLayout
+                style="@style/Widget.LocalRide.Card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="24dp"
+                android:paddingBottom="20dp">
+
+                <ImageView
+                    android:id="@+id/ivDriverPhoto"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:background="@drawable/shape_avatar"
+                    android:contentDescription="@string/negotiation_driver_photo"
+                    android:padding="22dp"
+                    android:src="@drawable/ic_person" />
+
+                <TextView
+                    android:id="@+id/tvDriverName"
+                    style="@style/TextAppearance.LocalRide.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textSize="20sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <RatingBar
+                        android:id="@+id/ratingDriver"
+                        style="?android:attr/ratingBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:isIndicator="true"
+                        android:numStars="5"
+                        android:progressTint="@color/accent"
+                        android:stepSize="0.1" />
+
+                    <TextView
+                        android:id="@+id/tvDriverRating"
+                        style="@style/TextAppearance.LocalRide.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvVehicle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/shape_role_chip"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Prix proposé par le chauffeur -->
+            <TextView
+                style="@style/TextAppearance.LocalRide.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/negotiation_offer_section" />
+
+            <LinearLayout
+                style="@style/Widget.LocalRide.Card"
+                android:layout_marginTop="12dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvOfferPrice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/primary"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPriceCompare"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Résumé du trajet (TableLayout) -->
+            <TextView
+                style="@style/TextAppearance.LocalRide.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/negotiation_trip_section" />
+
+            <TableLayout
+                style="@style/Widget.LocalRide.Card"
+                android:layout_marginTop="12dp"
+                android:stretchColumns="1">
+
+                <TableRow android:paddingBottom="10dp">
+
+                    <TextView
+                        style="@style/TextAppearance.LocalRide.Body"
+                        android:text="@string/offer_route" />
+
+                    <TextView
+                        android:id="@+id/tvRoute"
+                        android:layout_marginStart="12dp"
+                        android:gravity="end"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold" />
+                </TableRow>
+
+                <TableRow android:paddingBottom="10dp">
+
+                    <TextView
+                        style="@style/TextAppearance.LocalRide.Body"
+                        android:text="@string/negotiation_when" />
+
+                    <TextView
+                        android:id="@+id/tvDateTime"
+                        android:layout_marginStart="12dp"
+                        android:gravity="end"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold" />
+                </TableRow>
+
+                <TableRow
+                    android:id="@+id/rowDistance"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        style="@style/TextAppearance.LocalRide.Body"
+                        android:text="@string/negotiation_distance" />
+
+                    <TextView
+                        android:id="@+id/tvDistance"
+                        android:layout_marginStart="12dp"
+                        android:gravity="end"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold" />
+                </TableRow>
+
+                <TableRow>
+
+                    <TextView
+                        style="@style/TextAppearance.LocalRide.Body"
+                        android:text="@string/offer_options" />
+
+                    <TextView
+                        android:id="@+id/tvOptions"
+                        android:layout_marginStart="12dp"
+                        android:gravity="end"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold" />
+                </TableRow>
+            </TableLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Barre d'action fixe en bas : Refuser / Accepter -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:elevation="8dp"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Button
+            android:id="@+id/btnRefuse"
+            style="@style/Widget.LocalRide.Button.Outline"
+            android:layout_width="0dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="@string/negotiation_refuse" />
+
+        <Button
+            android:id="@+id/btnAccept"
+            style="@style/Widget.LocalRide.Button"
+            android:layout_width="0dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/negotiation_accept" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
