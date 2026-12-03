@@ -1,3 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : strings.xml
+ Description : Textes partagés de l’application
+ Responsable(s) :
+ - Nouamane KHARAS
+ - Oussama OULINI
+ - Safouane NAIM
+-->
 <resources>
     <string name="app_name">LocalRide</string>
     <!-- Commun -->
@@ -29,6 +39,7 @@
     <string name="register_success">Compte créé avec succès. Connectez-vous.</string>
     <string name="error_required">Champ obligatoire</string>
     <string name="error_email">Adresse e-mail invalide</string>
+    <string name="error_email_exists">Cette adresse e-mail est déjà utilisée</string>
     <string name="error_phone">Numéro invalide (ex : 0612345678)</string>
     <string name="error_password_length">6 caractères minimum</string>
     <string name="error_password_match">Les mots de passe ne correspondent pas</string>
@@ -91,6 +102,41 @@
     <string name="login_demo_accounts">Comptes de démonstration (mot de passe : 123456)\npassager@localride.ma · chauffeur@localride.ma</string>
     <string name="login_error_credentials">E-mail ou mot de passe incorrect</string>
     <string name="login_welcome">Bienvenue, %1$s !</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="home_greeting">Bonjour, %1$s</string>
+    <string name="home_destination_prompt">Où souhaitez-vous aller ?</string>
+    <string name="home_location">Marrakech</string>
+    <string name="home_rating">4,8 ★</string>
+    <string name="home_actions">Actions rapides</string>
+    <string name="home_ride_request">Commander une course</string>
+    <string name="home_ride_history">Historique des courses</string>
+    <string name="home_profile">Mon profil</string>
+    <string name="home_menu_title">Plus d’options</string>
+    <string name="home_logout_confirm">Voulez-vous vraiment vous déconnecter ?</string>
+    <string name="home_menu_logout">Déconnexion</string>
+    <string name="request_title">Demander une course</string>
+    <string name="request_heading">Votre trajet</string>
+    <string name="request_subtitle">Choisissez les informations de votre course.</string>
+    <string name="request_route">Itinéraire</string>
+    <string name="request_current_location">Position actuelle : Guéliz</string>
+    <string name="request_estimated_distance">Distance estimée</string>
+    <string name="request_distance_format">%1$s km</string>
+    <string name="request_distance_placeholder">—</string>
+    <string name="request_details">Détails</string>
+    <string name="request_search_vehicle">Rechercher un véhicule</string>
+    <string name="request_error_destination">Choisissez une destination différente du départ.</string>
+    <string name="request_select_date">Choisir la date</string>
+    <string name="request_select_time">Choisir l’heure</string>
+    <string name="offers_title">Offres des chauffeurs</string>
+    <string name="offers_heading">Chauffeurs disponibles</string>
+    <string name="offers_subtitle">Sélectionnez une offre pour consulter ses détails.</string>
+    <string name="offers_summary">%1$s → %2$s · Prix proposé : %3$s MAD</string>
+    <string name="offers_cancel">Annuler la demande</string>
+    <string name="offers_cancel_title">Annuler la demande ?</string>
+    <string name="offers_cancel_message">Voulez-vous annuler cette demande de course ?</string>
+    <string name="offers_cancelled">Demande annulée</string>
+    <string name="offers_price">Offre : %1$s MAD</string>
+    <string name="offers_empty">Aucune offre n’est disponible pour le moment.</string>
 
     <!-- Choix du véhicule (VehicleChoiceActivity) - Safouane NAIM -->
     <string name="vehicle_title">Choix du véhicule</string>

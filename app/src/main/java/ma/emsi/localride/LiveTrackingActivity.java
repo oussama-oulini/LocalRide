@@ -111,8 +111,10 @@ public class LiveTrackingActivity extends AppCompatActivity {
 
         distanceKm = intent.getFloatExtra(EXTRA_DISTANCE_KM, DEFAULT_DISTANCE_KM);
         finalPrice = intent.getFloatExtra(EXTRA_FINAL_PRICE, DEFAULT_PRICE);
-        myRating = intent.getFloatExtra(EXTRA_MY_RATING, DEFAULT_RATING);
-        vibrationEnabled = intent.getBooleanExtra(EXTRA_VIBRATION, true);
+        myRating = intent.getFloatExtra(EXTRA_MY_RATING,
+                MockUserPreferences.getRating(this, DEFAULT_RATING));
+        vibrationEnabled = intent.getBooleanExtra(EXTRA_VIBRATION,
+                MockUserPreferences.isVibrationEnabled(this));
     }
 
     private void initViews() {
@@ -230,6 +232,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
 
     private void cancelRide(float newRating) {
         stopTicker();
+        MockUserPreferences.setRating(this, newRating);
         Intent intent = new Intent(this, isDriver ? DriverRequestsActivity.class : HomeActivity.class);
         intent.putExtra(Constants.EXTRA_USERNAME, username);
         intent.putExtra(Constants.EXTRA_ROLE, role);

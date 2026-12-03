@@ -42,7 +42,7 @@ public class NegotiationActivity extends AppCompatActivity {
 
     // Données de l'offre
     private String driverName, vehicle, departure, destination, route;
-    private float offerPrice, passengerPrice;
+    private float offerPrice, passengerPrice, distanceKm;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,7 +94,7 @@ public class NegotiationActivity extends AppCompatActivity {
         route = intent.getStringExtra(Constants.EXTRA_ROUTE);
         String date = intent.getStringExtra(VehicleChoiceActivity.EXTRA_DATE);
         String time = intent.getStringExtra(VehicleChoiceActivity.EXTRA_TIME);
-        float distanceKm = intent.getFloatExtra(VehicleChoiceActivity.EXTRA_DISTANCE_KM, 0f);
+        distanceKm = intent.getFloatExtra(VehicleChoiceActivity.EXTRA_DISTANCE_KM, 0f);
         String options = intent.getStringExtra(Constants.EXTRA_OPTIONS);
 
         if (driverName == null || driverName.isEmpty()) driverName = "Karim Benali";
@@ -168,14 +168,16 @@ public class NegotiationActivity extends AppCompatActivity {
         Toast.makeText(this, getString(R.string.negotiation_accepted, driverName), Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(this, LiveTrackingActivity.class);
-        intent.putExtra(EXTRA_DRIVER_NAME, driverName);
+        intent.putExtra(LiveTrackingActivity.EXTRA_OTHER_NAME, driverName);
         intent.putExtra(EXTRA_FINAL_PRICE, offerPrice);
         intent.putExtra(VehicleChoiceActivity.EXTRA_DESTINATION, destination);
         intent.putExtra(VehicleChoiceActivity.EXTRA_DEPARTURE, departure);
+        intent.putExtra(LiveTrackingActivity.EXTRA_DISTANCE_KM, distanceKm);
         intent.putExtra(Constants.EXTRA_VEHICLE_TYPE, vehicle);
         // Utilisateur connecté (transmis tel quel)
         intent.putExtra(Constants.EXTRA_USERNAME, getIntent().getStringExtra(Constants.EXTRA_USERNAME));
         intent.putExtra(Constants.EXTRA_ROLE, getIntent().getStringExtra(Constants.EXTRA_ROLE));
+        intent.putExtra(Constants.EXTRA_EMAIL, getIntent().getStringExtra(Constants.EXTRA_EMAIL));
         startActivity(intent);
         finish(); // la course est confirmée : on ne revient pas à la négociation
     }

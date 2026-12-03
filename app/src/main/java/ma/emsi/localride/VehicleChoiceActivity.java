@@ -33,12 +33,12 @@ import java.util.Locale;
 public class VehicleChoiceActivity extends AppCompatActivity {
 
     // Clés des données reçues de RideRequestActivity (et transmises à DriverOffersActivity)
-    public static final String EXTRA_DEPARTURE = "departure";
-    public static final String EXTRA_DESTINATION = "destination";
-    public static final String EXTRA_DISTANCE_KM = "distanceKm";       // float
-    public static final String EXTRA_PASSENGERS = "passengers";         // int
-    public static final String EXTRA_DATE = "date";
-    public static final String EXTRA_TIME = "time";
+    public static final String EXTRA_DEPARTURE = Ride.EXTRA_DEPARTURE;
+    public static final String EXTRA_DESTINATION = Ride.EXTRA_DESTINATION;
+    public static final String EXTRA_DISTANCE_KM = Ride.EXTRA_DISTANCE_KM;
+    public static final String EXTRA_PASSENGERS = Ride.EXTRA_PASSENGERS;
+    public static final String EXTRA_DATE = Ride.EXTRA_DATE;
+    public static final String EXTRA_TIME = Ride.EXTRA_TIME;
     public static final String EXTRA_REFERENCE_PRICE = "referencePrice"; // float
 
     // Barème des options (MAD)
@@ -65,7 +65,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     private Button btnPublish;
 
     private VehicleAdapter adapter;
-    private final List<VehicleAdapter.VehicleItem> vehicles = new ArrayList<>();
+    private final List<Vehicle> vehicles = new ArrayList<>();
 
     // Détails du trajet
     private String departure, destination, date, time;
@@ -168,15 +168,15 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     /** Les 5 types de véhicule : nom, description, places, icône, prise en charge, prix/km, minimum. */
     private void initVehicleList() {
         String[] names = getResources().getStringArray(R.array.vehicle_types); // Moto, Économique, Confort, Taxi, Van
-        vehicles.add(new VehicleAdapter.VehicleItem(names[0], getString(R.string.vehicle_desc_moto),
+        vehicles.add(new Vehicle(names[0], getString(R.string.vehicle_desc_moto),
                 1, R.drawable.ic_vehicle_moto, 4f, 2.5f, 10f));
-        vehicles.add(new VehicleAdapter.VehicleItem(names[1], getString(R.string.vehicle_desc_eco),
+        vehicles.add(new Vehicle(names[1], getString(R.string.vehicle_desc_eco),
                 4, R.drawable.ic_vehicle_car, 7f, 3.5f, 15f));
-        vehicles.add(new VehicleAdapter.VehicleItem(names[2], getString(R.string.vehicle_desc_comfort),
+        vehicles.add(new Vehicle(names[2], getString(R.string.vehicle_desc_comfort),
                 4, R.drawable.ic_vehicle_car, 12f, 5f, 25f));
-        vehicles.add(new VehicleAdapter.VehicleItem(names[3], getString(R.string.vehicle_desc_taxi),
+        vehicles.add(new Vehicle(names[3], getString(R.string.vehicle_desc_taxi),
                 3, R.drawable.ic_vehicle_taxi, 7f, 4f, 12f));
-        vehicles.add(new VehicleAdapter.VehicleItem(names[4], getString(R.string.vehicle_desc_van),
+        vehicles.add(new Vehicle(names[4], getString(R.string.vehicle_desc_van),
                 7, R.drawable.ic_vehicle_van, 15f, 6f, 35f));
 
         adapter = new VehicleAdapter(this, vehicles);
@@ -244,7 +244,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     }
 
     /** Prix de référence = max(minimum, prise en charge + km × prix/km) + passagers + options. */
-    private float computeReferencePrice(VehicleAdapter.VehicleItem item) {
+    private float computeReferencePrice(Vehicle item) {
         float trip = Math.max(item.minFare, item.baseFare + distanceKm * item.pricePerKm);
         float extraPassengers = (passengers - 1) * PRICE_EXTRA_PASSENGER;
         return Math.round(trip + extraPassengers + optionsTotal());
@@ -257,7 +257,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     /** Recalcule tous les prix puis rafraîchit la liste et le résumé (appelé à chaque changement). */
     private void refreshPrices() {
         int percent = currentPercent();
-        for (VehicleAdapter.VehicleItem item : vehicles) {
+        for (Vehicle item : vehicles) {
             item.referencePrice = computeReferencePrice(item);
         }
         adapter.setPricePercent(percent);
@@ -265,7 +265,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
 
         tvPercent.setText(getString(R.string.vehicle_percent_format, percent));
 
-        VehicleAdapter.VehicleItem selected = getSelectedVehicle();
+        Vehicle selected = getSelectedVehicle();
         if (selected == null) {
             tvReferencePrice.setText(R.string.vehicle_unavailable);
             tvProposedPrice.setText(R.string.vehicle_unavailable);
@@ -293,7 +293,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
         btnPublish.setEnabled(true);
     }
 
-    private VehicleAdapter.VehicleItem getSelectedVehicle() {
+    private Vehicle getSelectedVehicle() {
         int position = adapter.getSelectedPosition();
         if (position < 0 || position >= vehicles.size() || !adapter.isEnabled(position)) return null;
         return vehicles.get(position);
@@ -316,7 +316,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
 
     /** Envoie la demande (trajet, véhicule, options, prix proposé) à DriverOffersActivity. */
     private void publishRequest() {
-        VehicleAdapter.VehicleItem vehicle = getSelectedVehicle();
+        Vehicle vehicle = getSelectedVehicle();
         if (vehicle == null) {
             Toast.makeText(this, R.string.vehicle_none_available, Toast.LENGTH_SHORT).show();
             return;
@@ -324,22 +324,14 @@ public class VehicleChoiceActivity extends AppCompatActivity {
         float proposedPrice = adapter.getProposedPrice(vehicle);
 
         Intent intent = new Intent(this, DriverOffersActivity.class);
-        // Détails du trajet
-        intent.putExtra(EXTRA_DEPARTURE, departure);
-        intent.putExtra(EXTRA_DESTINATION, destination);
-        intent.putExtra(EXTRA_DISTANCE_KM, distanceKm);
-        intent.putExtra(EXTRA_PASSENGERS, passengers);
-        intent.putExtra(EXTRA_DATE, date);
-        intent.putExtra(EXTRA_TIME, time);
-        intent.putExtra(Constants.EXTRA_ROUTE, getString(R.string.vehicle_route_format, departure, destination));
-        // Véhicule, options et prix
-        intent.putExtra(Constants.EXTRA_VEHICLE_TYPE, vehicle.name);
-        intent.putExtra(Constants.EXTRA_OPTIONS, selectedOptions());
-        intent.putExtra(Constants.EXTRA_PASSENGER_PRICE, proposedPrice);
+        Ride ride = new Ride(departure, destination, distanceKm, passengers, date, time,
+                vehicle.name, selectedOptions(), proposedPrice);
+        ride.putExtras(intent);
         intent.putExtra(EXTRA_REFERENCE_PRICE, vehicle.referencePrice);
         // Utilisateur connecté (transmis tel quel)
         intent.putExtra(Constants.EXTRA_USERNAME, getIntent().getStringExtra(Constants.EXTRA_USERNAME));
         intent.putExtra(Constants.EXTRA_ROLE, getIntent().getStringExtra(Constants.EXTRA_ROLE));
+        intent.putExtra(Constants.EXTRA_EMAIL, getIntent().getStringExtra(Constants.EXTRA_EMAIL));
 
         Toast.makeText(this, getString(R.string.vehicle_published, formatPrice(proposedPrice)),
                 Toast.LENGTH_SHORT).show();

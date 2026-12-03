@@ -92,9 +92,10 @@ public class ProfileActivity extends AppCompatActivity {
         tvFullName.setText(username);
         tvRole.setText(isDriver() ? R.string.role_chauffeur : R.string.role_passager);
 
+        float rating = MockUserPreferences.getRating(this, FAKE_RATING);
         RatingBar ratingBar = findViewById(R.id.ratingBar);
-        ratingBar.setRating(FAKE_RATING);
-        tvRatingValue.setText(getString(R.string.profile_rating_value, FAKE_RATING));
+        ratingBar.setRating(rating);
+        tvRatingValue.setText(getString(R.string.profile_rating_value, rating));
 
         etName.setText(username);
         etPhone.setText(FAKE_PHONE);
@@ -103,6 +104,8 @@ public class ProfileActivity extends AppCompatActivity {
             email = username.toLowerCase().replace(" ", ".") + "@localride.ma";
         }
         etEmail.setText(email);
+        swVibration.setChecked(MockUserPreferences.isVibrationEnabled(this));
+        swNotification.setChecked(MockUserPreferences.areNotificationsEnabled(this));
     }
 
     private void initListeners() {
@@ -121,10 +124,14 @@ public class ProfileActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> saveProfile());
 
         // Préférences d'alerte (Switch)
-        swVibration.setOnCheckedChangeListener(
-                (CompoundButton button, boolean isChecked) -> showPreferenceToast(R.string.profile_vibration, isChecked));
-        swNotification.setOnCheckedChangeListener(
-                (CompoundButton button, boolean isChecked) -> showPreferenceToast(R.string.profile_notification, isChecked));
+        swVibration.setOnCheckedChangeListener((CompoundButton button, boolean isChecked) -> {
+            MockUserPreferences.setVibrationEnabled(this, isChecked);
+            showPreferenceToast(R.string.profile_vibration, isChecked);
+        });
+        swNotification.setOnCheckedChangeListener((CompoundButton button, boolean isChecked) -> {
+            MockUserPreferences.setNotificationsEnabled(this, isChecked);
+            showPreferenceToast(R.string.profile_notification, isChecked);
+        });
     }
 
     private void showPreferenceToast(int labelRes, boolean enabled) {
@@ -149,7 +156,10 @@ public class ProfileActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.profile_edit_enabled, Toast.LENGTH_SHORT).show();
                 return true;
             } else if (id == R.id.action_history) {
-                startActivity(new Intent(this, RideHistoryActivity.class));
+                Intent intent = new Intent(this, RideHistoryActivity.class);
+                intent.putExtra(Constants.EXTRA_USERNAME, username);
+                intent.putExtra(Constants.EXTRA_ROLE, role);
+                startActivity(intent);
                 return true;
             } else if (id == R.id.action_logout) {
                 showLogoutDialog();

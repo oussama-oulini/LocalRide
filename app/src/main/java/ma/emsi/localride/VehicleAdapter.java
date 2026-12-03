@@ -16,39 +16,13 @@ import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import java.util.List;
 
-public class VehicleAdapter extends ArrayAdapter<VehicleAdapter.VehicleItem> {
-
-    /** Un type de véhicule et son barème (prise en charge + prix au km). */
-    public static class VehicleItem {
-        public final String name;
-        public final String description;
-        public final int seats;
-        @DrawableRes public final int iconRes;
-        public final float baseFare;   // MAD
-        public final float pricePerKm; // MAD / km
-        public final float minFare;    // MAD
-
-        /** Prix de référence calculé par VehicleChoiceActivity (distance, passagers, options). */
-        public float referencePrice;
-
-        public VehicleItem(String name, String description, int seats, @DrawableRes int iconRes,
-                           float baseFare, float pricePerKm, float minFare) {
-            this.name = name;
-            this.description = description;
-            this.seats = seats;
-            this.iconRes = iconRes;
-            this.baseFare = baseFare;
-            this.pricePerKm = pricePerKm;
-            this.minFare = minFare;
-        }
-    }
+public class VehicleAdapter extends ArrayAdapter<Vehicle> {
 
     /** Références des vues d'une ligne (évite les findViewById répétés). */
     private static class ViewHolder {
@@ -62,7 +36,7 @@ public class VehicleAdapter extends ArrayAdapter<VehicleAdapter.VehicleItem> {
     private int pricePercent = 100;
     private int selectedPosition = -1;
 
-    public VehicleAdapter(@NonNull Context context, @NonNull List<VehicleItem> vehicles) {
+    public VehicleAdapter(@NonNull Context context, @NonNull List<Vehicle> vehicles) {
         super(context, 0, vehicles);
         inflater = LayoutInflater.from(context);
     }
@@ -84,7 +58,7 @@ public class VehicleAdapter extends ArrayAdapter<VehicleAdapter.VehicleItem> {
     }
 
     /** Prix proposé = prix de référence × pourcentage choisi avec la SeekBar (arrondi au dirham). */
-    public float getProposedPrice(VehicleItem item) {
+    public float getProposedPrice(Vehicle item) {
         return Math.round(item.referencePrice * pricePercent / 100f);
     }
 
@@ -96,7 +70,7 @@ public class VehicleAdapter extends ArrayAdapter<VehicleAdapter.VehicleItem> {
 
     @Override
     public boolean isEnabled(int position) {
-        VehicleItem item = getItem(position);
+        Vehicle item = getItem(position);
         return item != null && item.seats >= passengerCount;
     }
 
@@ -119,7 +93,7 @@ public class VehicleAdapter extends ArrayAdapter<VehicleAdapter.VehicleItem> {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        VehicleItem item = getItem(position);
+        Vehicle item = getItem(position);
         if (item == null) return convertView;
 
         Context context = getContext();

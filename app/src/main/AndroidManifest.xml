@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : AndroidManifest.xml
+ Description : Déclaration de l’application et de ses activités
+ Responsable(s) :
+ - Oussama OULINI
+ - Safouane NAIM
+ - Youness BOUSWIR
+ - Nouamane KHARAS
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -27,6 +37,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Oussama OULINI : parcours passager -->
+        <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".RideRequestActivity" android:exported="false" />
+        <activity android:name=".DriverOffersActivity" android:exported="false" />
         <activity android:name=".VehicleChoiceActivity" android:exported="false" />
         <activity android:name=".NegotiationActivity" android:exported="false" />
 

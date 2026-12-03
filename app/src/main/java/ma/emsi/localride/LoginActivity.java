@@ -13,6 +13,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -21,28 +22,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
-    /** Compte fictif (la base de données sera intégrée plus tard). */
-    private static final class MockAccount {
-        final String email;
-        final String password;
-        final String username;
-        final String role;
-
-        MockAccount(String email, String password, String username, String role) {
-            this.email = email;
-            this.password = password;
-            this.username = username;
-            this.role = role;
-        }
-    }
-
-    // Comptes de démonstration : un par rôle
-    private static final MockAccount[] MOCK_ACCOUNTS = {
-            new MockAccount("passager@localride.ma", "123456", "Yassine Alaoui", Constants.ROLE_PASSAGER),
-            new MockAccount("chauffeur@localride.ma", "123456", "Karim Benali", Constants.ROLE_CHAUFFEUR)
-    };
-
     private EditText etEmail, etPassword;
+    private CheckBox cbShowPassword;
     private Button btnLogin, btnGoRegister;
 
     @Override
@@ -69,12 +50,15 @@ public class LoginActivity extends AppCompatActivity {
     private void initViews() {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
+        cbShowPassword = findViewById(R.id.cbShowPassword);
         btnLogin = findViewById(R.id.btnLogin);
         btnGoRegister = findViewById(R.id.btnGoRegister);
     }
 
     private void initListeners() {
         btnLogin.setOnClickListener(v -> attemptLogin());
+        cbShowPassword.setOnCheckedChangeListener(
+                (button, isChecked) -> PasswordVisibility.setVisible(etPassword, isChecked));
 
         // Touche « OK » du clavier sur le mot de passe = connexion
         etPassword.setOnEditorActionListener((v, actionId, event) -> {
@@ -126,7 +110,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        MockAccount account = findAccount(email, password);
+        MockAccountStore.Account account = MockAccountStore.authenticate(email, password);
         if (account == null) {
             etPassword.setText("");
             etPassword.requestFocus();
@@ -138,19 +122,10 @@ public class LoginActivity extends AppCompatActivity {
         goToHome(account);
     }
 
-    private MockAccount findAccount(String email, String password) {
-        for (MockAccount account : MOCK_ACCOUNTS) {
-            if (account.email.equalsIgnoreCase(email) && account.password.equals(password)) {
-                return account;
-            }
-        }
-        return null;
-    }
-
     // ------------------------------------------------------------------ Navigation
 
     /** Ouvre l'accueil du passager ou la liste des demandes du chauffeur selon le rôle du compte. */
-    private void goToHome(MockAccount account) {
+    private void goToHome(MockAccountStore.Account account) {
         boolean isDriver = Constants.ROLE_CHAUFFEUR.equals(account.role);
         Class<?> destination = isDriver ? DriverRequestsActivity.class : HomeActivity.class;
 

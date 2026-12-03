@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : colors.xml
+ Description : Palette de couleurs de l’application
+ Responsable(s) :
+ - Nouamane KHARAS
+-->
 <resources>
    <!-- Couleurs principales -->
     <color name="primary">#1F6F78</color>

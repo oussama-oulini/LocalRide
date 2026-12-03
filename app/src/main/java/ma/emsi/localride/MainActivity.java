@@ -1,3 +1,10 @@
+/*
+ * Projet : LocalRide
+ * Fichier : MainActivity.java
+ * Description : Activité initiale générée lors de la création du projet
+ * Responsable(s) :
+ * - Nouamane KHARAS
+ */
 package ma.emsi.localride;
 
 import android.os.Bundle;
