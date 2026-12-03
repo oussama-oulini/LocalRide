@@ -15,7 +15,7 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         style="@style/Widget.LocalRide.Toolbar"
-        app:title="Offres des chauffeurs" />
+        app:title="@string/offers_title" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -28,14 +28,21 @@
             style="@style/TextAppearance.LocalRide.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Chauffeurs disponibles" />
+            android:text="@string/offers_heading" />
 
         <TextView
             style="@style/TextAppearance.LocalRide.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Sélectionnez une offre pour consulter ses détails." />
+            android:text="@string/offers_subtitle" />
+
+        <TextView
+            android:id="@+id/tvOfferRoute"
+            style="@style/TextAppearance.LocalRide.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
 
         <ListView
             android:id="@+id/lvDriverOffers"
@@ -47,6 +54,16 @@
             android:dividerHeight="12dp"
             android:listSelector="@android:color/transparent"
             android:scrollbarStyle="outsideOverlay" />
+
+        <TextView
+            android:id="@+id/tvOffersEmpty"
+            style="@style/TextAppearance.LocalRide.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="@string/offers_empty"
+            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout
@@ -59,6 +76,6 @@
         <Button
             android:id="@+id/btnCancelRequest"
             style="@style/Widget.LocalRide.Button.Outline"
-            android:text="Annuler la demande" />
+            android:text="@string/offers_cancel" />
     </FrameLayout>
 </LinearLayout>

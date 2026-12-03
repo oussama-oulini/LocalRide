@@ -99,6 +99,13 @@
                 android:importantForAutofill="no"
                 android:inputType="textPassword" />
 
+            <CheckBox
+                android:id="@+id/cbShowPasswords"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/show_password"
+                android:textColor="@color/text_secondary" />
+
             <!-- Choix du rôle -->
             <TextView
                 style="@style/TextAppearance.LocalRide.Section"

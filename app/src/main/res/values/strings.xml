@@ -1,3 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : strings.xml
+ Description : Textes partagés de l’application
+ Responsable(s) :
+ - Nouamane KHARAS
+ - Oussama OULINI
+ - Safouane NAIM
+-->
 <resources>
     <string name="app_name">LocalRide</string>
     <!-- Commun -->
@@ -29,6 +39,7 @@
     <string name="register_success">Compte créé avec succès. Connectez-vous.</string>
     <string name="error_required">Champ obligatoire</string>
     <string name="error_email">Adresse e-mail invalide</string>
+    <string name="error_email_exists">Cette adresse e-mail est déjà utilisée</string>
     <string name="error_phone">Numéro invalide (ex : 0612345678)</string>
     <string name="error_password_length">6 caractères minimum</string>
     <string name="error_password_match">Les mots de passe ne correspondent pas</string>
@@ -80,5 +91,116 @@
     <string name="offer_sent">Offre de %1$s MAD envoyée au passager</string>
     <string name="offer_none_options">Aucune</string>
     <string name="price_format">%1$s MAD</string>
+
+    <!-- Connexion (LoginActivity) - Safouane NAIM -->
+    <string name="login_tagline">Vos trajets à Marrakech, au juste prix</string>
+    <string name="login_header">Connexion</string>
+    <string name="login_subtitle">Connectez-vous pour continuer.</string>
+    <string name="login_button">Se connecter</string>
+    <string name="login_no_account">Pas encore de compte ?</string>
+    <string name="login_create_account">Créer un compte</string>
+    <string name="login_demo_accounts">Comptes de démonstration (mot de passe : 123456)\npassager@localride.ma · chauffeur@localride.ma</string>
+    <string name="login_error_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="login_welcome">Bienvenue, %1$s !</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="home_greeting">Bonjour, %1$s</string>
+    <string name="home_destination_prompt">Où souhaitez-vous aller ?</string>
+    <string name="home_location">Marrakech</string>
+    <string name="home_rating">4,8 ★</string>
+    <string name="home_actions">Actions rapides</string>
+    <string name="home_ride_request">Commander une course</string>
+    <string name="home_ride_history">Historique des courses</string>
+    <string name="home_profile">Mon profil</string>
+    <string name="home_menu_title">Plus d’options</string>
+    <string name="home_logout_confirm">Voulez-vous vraiment vous déconnecter ?</string>
+    <string name="home_menu_logout">Déconnexion</string>
+    <string name="request_title">Demander une course</string>
+    <string name="request_heading">Votre trajet</string>
+    <string name="request_subtitle">Choisissez les informations de votre course.</string>
+    <string name="request_route">Itinéraire</string>
+    <string name="request_current_location">Position actuelle : Guéliz</string>
+    <string name="request_estimated_distance">Distance estimée</string>
+    <string name="request_distance_format">%1$s km</string>
+    <string name="request_distance_placeholder">—</string>
+    <string name="request_details">Détails</string>
+    <string name="request_search_vehicle">Rechercher un véhicule</string>
+    <string name="request_error_destination">Choisissez une destination différente du départ.</string>
+    <string name="request_select_date">Choisir la date</string>
+    <string name="request_select_time">Choisir l’heure</string>
+    <string name="offers_title">Offres des chauffeurs</string>
+    <string name="offers_heading">Chauffeurs disponibles</string>
+    <string name="offers_subtitle">Sélectionnez une offre pour consulter ses détails.</string>
+    <string name="offers_summary">%1$s → %2$s · Prix proposé : %3$s MAD</string>
+    <string name="offers_cancel">Annuler la demande</string>
+    <string name="offers_cancel_title">Annuler la demande ?</string>
+    <string name="offers_cancel_message">Voulez-vous annuler cette demande de course ?</string>
+    <string name="offers_cancelled">Demande annulée</string>
+    <string name="offers_price">Offre : %1$s MAD</string>
+    <string name="offers_empty">Aucune offre n’est disponible pour le moment.</string>
+
+    <!-- Choix du véhicule (VehicleChoiceActivity) - Safouane NAIM -->
+    <string name="vehicle_title">Choix du véhicule</string>
+    <string name="vehicle_trip_section">Votre trajet</string>
+    <string name="vehicle_list_section">Type de véhicule</string>
+    <string name="vehicle_options_section">Options</string>
+    <string name="vehicle_price_section">Votre prix</string>
+    <string name="vehicle_route_format">%1$s → %2$s</string>
+    <string name="vehicle_trip_details">%1$s km · %2$s · %3$s à %4$s</string>
+    <string name="vehicle_default_date">Aujourd\'hui</string>
+    <string name="vehicle_default_time">maintenant</string>
+    <string name="vehicle_desc_moto">Rapide, idéal pour un trajet seul</string>
+    <string name="vehicle_desc_eco">Petite voiture, le meilleur prix</string>
+    <string name="vehicle_desc_comfort">Voiture récente et spacieuse</string>
+    <string name="vehicle_desc_taxi">Petit taxi de la ville</string>
+    <string name="vehicle_desc_van">Pour les groupes et les bagages</string>
+    <string name="vehicle_reference_short">Réf. %1$s MAD</string>
+    <string name="vehicle_unavailable">—</string>
+    <string name="vehicle_none_available">Aucun véhicule disponible pour ce nombre de passagers</string>
+    <string name="option_air_conditioning">Climatisation</string>
+    <string name="option_luggage">Bagages</string>
+    <string name="option_child_seat">Siège enfant</string>
+    <string name="option_pets">Animaux</string>
+    <string name="vehicle_options_prices">Climatisation +5 · Bagages +5 · Siège enfant +10 · Animaux +10 MAD</string>
+    <string name="vehicle_reference_price">Prix de référence</string>
+    <string name="vehicle_proposed_price">Prix proposé</string>
+    <string name="vehicle_percent_min" formatted="false">70 %</string>
+    <string name="vehicle_percent_max" formatted="false">150 %</string>
+    <string name="vehicle_percent_format">%1$d %%</string>
+    <string name="vehicle_hint_low">Prix bas : moins de chauffeurs risquent d\'accepter</string>
+    <string name="vehicle_hint_fair">Prix juste : proche du prix de référence</string>
+    <string name="vehicle_hint_high">Prix attractif : réponse plus rapide des chauffeurs</string>
+    <string name="vehicle_publish">Publier la demande</string>
+    <string name="vehicle_published">Demande publiée à %1$s MAD</string>
+    <plurals name="vehicle_seats">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <plurals name="vehicle_too_small">
+        <item quantity="one">%1$d place : trop petit</item>
+        <item quantity="other">%1$d places : trop petit</item>
+    </plurals>
+    <plurals name="vehicle_passengers">
+        <item quantity="one">%1$d passager</item>
+        <item quantity="other">%1$d passagers</item>
+    </plurals>
+
+    <!-- Négociation (NegotiationActivity) - Safouane NAIM -->
+    <string name="negotiation_title">Offre du chauffeur</string>
+    <string name="negotiation_driver_photo">Photo du chauffeur</string>
+    <string name="negotiation_vehicle_format">%1$s · %2$s</string>
+    <string name="negotiation_offer_section">Prix proposé par le chauffeur</string>
+    <string name="negotiation_price_higher">Votre prix : %1$s MAD (+%2$s MAD)</string>
+    <string name="negotiation_price_equal">Égal à votre prix (%1$s MAD)</string>
+    <string name="negotiation_trip_section">Résumé du trajet</string>
+    <string name="negotiation_when">Départ</string>
+    <string name="negotiation_datetime_format">%1$s à %2$s</string>
+    <string name="negotiation_distance">Distance</string>
+    <string name="negotiation_distance_format">%1$s km</string>
+    <string name="negotiation_accept">Accepter</string>
+    <string name="negotiation_refuse">Refuser</string>
+    <string name="negotiation_dialog_title">Confirmer la course</string>
+    <string name="negotiation_dialog_message">Accepter l\'offre de %1$s pour %2$s MAD ?</string>
+    <string name="negotiation_accepted">Course confirmée avec %1$s</string>
+    <string name="negotiation_refused">Offre refusée</string>
 
 </resources>

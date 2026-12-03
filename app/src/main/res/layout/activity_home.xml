@@ -15,7 +15,7 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         style="@style/Widget.LocalRide.Toolbar"
-        app:title="LocalRide">
+        app:title="@string/app_name">
 
         <ImageButton
             android:id="@+id/btnMore"
@@ -23,7 +23,7 @@
             android:layout_height="48dp"
             android:layout_gravity="end|center_vertical"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Plus d'options"
+            android:contentDescription="@string/home_menu_title"
             android:src="@drawable/ic_more_vert" />
     </androidx.appcompat.widget.Toolbar>
 
@@ -40,17 +40,18 @@
             android:padding="20dp">
 
             <TextView
+                android:id="@+id/tvGreeting"
                 style="@style/TextAppearance.LocalRide.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Bonjour, Oussama" />
+                android:text="@string/home_greeting" />
 
             <TextView
                 style="@style/TextAppearance.LocalRide.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Ou souhaitez-vous aller ?" />
+                android:text="@string/home_destination_prompt" />
 
             <LinearLayout
                 style="@style/Widget.LocalRide.Card"
@@ -63,7 +64,7 @@
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:background="@drawable/shape_avatar"
-                    android:contentDescription="Profil"
+                    android:contentDescription="@string/home_profile"
                     android:padding="12dp"
                     android:src="@drawable/ic_person" />
 
@@ -75,9 +76,10 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvRole"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Passager"
+                        android:text="@string/role_passager"
                         android:textColor="@color/text_primary"
                         android:textStyle="bold" />
 
@@ -86,13 +88,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Marrakech" />
+                        android:text="@string/home_location" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="4.8 ★"
+                    android:text="@string/home_rating"
                     android:textColor="@color/accent"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -102,25 +104,25 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Actions rapides" />
+                android:text="@string/home_actions" />
 
             <Button
                 android:id="@+id/btnCommandRide"
                 style="@style/Widget.LocalRide.Button"
                 android:layout_marginTop="12dp"
-                android:text="Commander une course" />
+                android:text="@string/home_ride_request" />
 
             <Button
                 android:id="@+id/btnRideHistory"
                 style="@style/Widget.LocalRide.Button.Outline"
                 android:layout_marginTop="12dp"
-                android:text="Historique des courses" />
+                android:text="@string/home_ride_history" />
 
             <Button
                 android:id="@+id/btnProfile"
                 style="@style/Widget.LocalRide.Button.Outline"
                 android:layout_marginTop="12dp"
-                android:text="Mon profil" />
+                android:text="@string/home_profile" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : AndroidManifest.xml
+ Description : Déclaration de l’application et de ses activités
+ Responsable(s) :
+ - Oussama OULINI
+ - Safouane NAIM
+ - Youness BOUSWIR
+ - Nouamane KHARAS
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -13,6 +23,12 @@
         android:theme="@style/Theme.LocalRide">
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Safouane NAIM : mes écrans (LoginActivity = écran de lancement) -->
+        <activity
+            android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -21,16 +37,35 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Nouamane Kharas : mes écrans -->
-        <activity android:name=".RegisterActivity" android:exported="false" />
-        <activity android:name=".ProfileActivity" android:exported="false" />
-        <activity android:name=".CounterOfferActivity" android:exported="false" />
-
-        <!-- Oussama OULINI : mes écrans -->
+        <!-- Oussama OULINI : parcours passager -->
         <activity android:name=".HomeActivity" android:exported="false" />
         <activity android:name=".RideRequestActivity" android:exported="false" />
         <activity android:name=".DriverOffersActivity" android:exported="false" />
+        <activity android:name=".VehicleChoiceActivity" android:exported="false" />
+        <activity android:name=".NegotiationActivity" android:exported="false" />
+
+        <!-- Nouamane Kharas : mes écrans -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CounterOfferActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LiveTrackingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".RideHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".DriverRequestsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

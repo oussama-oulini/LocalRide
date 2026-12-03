@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : menu_home.xml
+ Description : Actions principales du tableau de bord passager
+ Responsable(s) :
+ - Oussama OULINI
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_profile"
+        android:title="@string/home_profile" />
+    <item
+        android:id="@+id/action_history"
+        android:title="@string/home_ride_history" />
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/home_menu_logout" />
+</menu>

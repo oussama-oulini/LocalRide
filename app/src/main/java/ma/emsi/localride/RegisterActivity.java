@@ -33,7 +33,7 @@ public class RegisterActivity extends AppCompatActivity {
     private RadioGroup rgRole;
     private LinearLayout layoutDriver;
     private Spinner spVehicleType;
-    private CheckBox cbTerms;
+    private CheckBox cbTerms, cbShowPasswords;
     private Button btnRegister;
     private TextView tvGoLogin;
 
@@ -68,6 +68,7 @@ public class RegisterActivity extends AppCompatActivity {
         etSeats = findViewById(R.id.etSeats);
         etPlate = findViewById(R.id.etPlate);
         cbTerms = findViewById(R.id.cbTerms);
+        cbShowPasswords = findViewById(R.id.cbShowPasswords);
         btnRegister = findViewById(R.id.btnRegister);
         tvGoLogin = findViewById(R.id.tvGoLogin);
     }
@@ -85,6 +86,10 @@ public class RegisterActivity extends AppCompatActivity {
         rgRole.setOnCheckedChangeListener((group, checkedId) -> updateDriverSection());
 
         btnRegister.setOnClickListener(v -> attemptRegister());
+        cbShowPasswords.setOnCheckedChangeListener((button, isChecked) -> {
+            PasswordVisibility.setVisible(etPassword, isChecked);
+            PasswordVisibility.setVisible(etConfirmPassword, isChecked);
+        });
 
         // Retour à l'écran de connexion
         tvGoLogin.setOnClickListener(v -> finish());
@@ -170,6 +175,13 @@ public class RegisterActivity extends AppCompatActivity {
 
         if (!cbTerms.isChecked()) {
             Toast.makeText(this, R.string.error_terms, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String role = isDriverSelected() ? Constants.ROLE_CHAUFFEUR : Constants.ROLE_PASSAGER;
+        if (!MockAccountStore.register(email, password, firstName + " " + lastName, role)) {
+            etEmail.setError(getString(R.string.error_email_exists));
+            etEmail.requestFocus();
             return;
         }
 

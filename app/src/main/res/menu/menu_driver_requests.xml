@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : menu_driver_requests.xml
+ Description : Menu de la Toolbar de DriverRequestsActivity (Profil, Déconnexion)
+ Responsable(s) :
+ - Youness BOUSWIR
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_profile"
+        android:title="@string/menu_profile" />
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/menu_logout" />
+</menu>

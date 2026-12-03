@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : activity_login.xml
+ Description : Interface graphique de connexion (e-mail, mot de passe, lien vers l'inscription)
+ Responsable(s) :
+ - Safouane NAIM
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- En-tête : logo, nom de l'application, slogan -->
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_logo" />
+
+        <TextView
+            style="@style/TextAppearance.LocalRide.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="@string/app_name"
+            android:textColor="@color/primary"
+            android:textSize="28sp" />
+
+        <TextView
+            style="@style/TextAppearance.LocalRide.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/login_tagline" />
+
+        <!-- Carte du formulaire de connexion -->
+        <LinearLayout
+            style="@style/Widget.LocalRide.Card"
+            android:layout_marginTop="28dp"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                style="@style/TextAppearance.LocalRide.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/login_header"
+                android:textSize="20sp" />
+
+            <TextView
+                style="@style/TextAppearance.LocalRide.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/login_subtitle" />
+
+            <EditText
+                android:id="@+id/etEmail"
+                style="@style/Widget.LocalRide.EditText"
+                android:layout_marginTop="16dp"
+                android:hint="@string/hint_email"
+                android:imeOptions="actionNext"
+                android:importantForAutofill="no"
+                android:inputType="textEmailAddress" />
+
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/Widget.LocalRide.EditText"
+                android:hint="@string/hint_password"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPassword" />
+
+            <CheckBox
+                android:id="@+id/cbShowPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/show_password"
+                android:textColor="@color/text_secondary" />
+
+            <Button
+                android:id="@+id/btnLogin"
+                style="@style/Widget.LocalRide.Button"
+                android:layout_marginTop="20dp"
+                android:text="@string/login_button" />
+        </LinearLayout>
+
+        <!-- Lien vers l'inscription -->
+        <TextView
+            style="@style/TextAppearance.LocalRide.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:text="@string/login_no_account" />
+
+        <Button
+            android:id="@+id/btnGoRegister"
+            style="@style/Widget.LocalRide.Button.Outline"
+            android:layout_marginTop="8dp"
+            android:text="@string/login_create_account" />
+
+        <!-- Comptes de démonstration (données simulées) -->
+        <TextView
+            style="@style/TextAppearance.LocalRide.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/shape_role_chip"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="@string/login_demo_accounts"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

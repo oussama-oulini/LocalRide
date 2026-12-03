@@ -1,3 +1,10 @@
+/*
+ * Projet : LocalRide
+ * Fichier : ExampleInstrumentedTest.java
+ * Description : Test instrumenté d’exemple généré avec le projet
+ * Responsable(s) :
+ * - Nouamane KHARAS
+ */
 package ma.emsi.localride;
 
 import android.content.Context;

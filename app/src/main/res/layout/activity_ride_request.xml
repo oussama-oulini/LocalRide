@@ -15,7 +15,7 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         style="@style/Widget.LocalRide.Toolbar"
-        app:title="Demander une course" />
+        app:title="@string/request_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -33,14 +33,14 @@
                 style="@style/TextAppearance.LocalRide.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Votre trajet" />
+                android:text="@string/request_heading" />
 
             <TextView
                 style="@style/TextAppearance.LocalRide.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Choisissez les informations de votre course." />
+                android:text="@string/request_subtitle" />
 
             <LinearLayout
                 style="@style/Widget.LocalRide.Card"
@@ -51,12 +51,12 @@
                     style="@style/TextAppearance.LocalRide.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Itineraire" />
+                    android:text="@string/request_route" />
 
                 <TextView
                     style="@style/Widget.LocalRide.EditText"
                     android:gravity="center_vertical"
-                    android:text="Position actuelle"
+                    android:text="@string/request_current_location"
                     android:textColor="@color/text_primary" />
 
                 <Spinner
@@ -73,7 +73,7 @@
                         style="@style/TextAppearance.LocalRide.Body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Distance estimee" />
+                        android:text="@string/request_estimated_distance" />
 
                     <TextView
                         android:id="@+id/tvDistance"
@@ -81,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="4.2 km"
+                        android:text="@string/request_distance_placeholder"
                         android:textColor="@color/primary"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -92,7 +92,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Details" />
+                android:text="@string/request_details" />
 
             <Spinner
                 android:id="@+id/spPassengerCount"
@@ -111,7 +111,7 @@
                     android:layout_height="52dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="30/11/2026" />
+                    android:text="@string/request_select_date" />
 
                 <Button
                     android:id="@+id/btnTime"
@@ -120,14 +120,14 @@
                     android:layout_height="52dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="16:30" />
+                    android:text="@string/request_select_time" />
             </LinearLayout>
 
             <Button
                 android:id="@+id/btnSearchVehicle"
                 style="@style/Widget.LocalRide.Button"
                 android:layout_marginTop="24dp"
-                android:text="Rechercher un vehicule" />
+                android:text="@string/request_search_vehicle" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

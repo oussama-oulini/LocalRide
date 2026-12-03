@@ -1,3 +1,10 @@
+/*
+ * Projet : LocalRide
+ * Fichier : ExampleUnitTest.java
+ * Description : Test unitaire d’exemple généré avec le projet
+ * Responsable(s) :
+ * - Nouamane KHARAS
+ */
 package ma.emsi.localride;
 
 import org.junit.Test;

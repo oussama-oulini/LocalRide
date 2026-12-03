@@ -1,3 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : themes.xml
+ Description : Thème de nuit de l’application
+ Responsable(s) :
+ - Nouamane KHARAS
+-->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.LocalRide" parent="Theme.Material3.DayNight.NoActionBar">
