@@ -193,7 +193,6 @@
     <!-- Négociation (NegotiationActivity) - Safouane NAIM -->
     <string name="negotiation_title">Offre du chauffeur</string>
     <string name="negotiation_driver_photo">Photo du chauffeur</string>
-    <string name="negotiation_vehicle_format">%1$s · %2$s</string>
     <string name="negotiation_offer_section">Prix proposé par le chauffeur</string>
     <string name="negotiation_price_higher">Votre prix : %1$s MAD (+%2$s MAD)</string>
     <string name="negotiation_price_equal">Égal à votre prix (%1$s MAD)</string>
@@ -208,5 +207,7 @@
     <string name="negotiation_dialog_message">Accepter l\'offre de %1$s pour %2$s MAD ?</string>
     <string name="negotiation_accepted">Course confirmée avec %1$s</string>
     <string name="negotiation_refused">Offre refusée</string>
+    <string name="negotiation_error_unavailable">Cette offre n\'est plus disponible ou son prix a changé.</string>
+    <string name="negotiation_error_network">Action impossible. Vérifiez votre connexion Internet.</string>
 
 </resources>

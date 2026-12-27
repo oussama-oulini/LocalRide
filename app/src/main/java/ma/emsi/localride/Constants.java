@@ -24,8 +24,10 @@ public final class Constants {
     public static final String ROLE_PASSAGER = "passager";
     public static final String ROLE_CHAUFFEUR = "chauffeur";
 
-    // Identifiant de la demande dans Firestore (rideRequests/{requestId})
+    // Identifiants Firestore : rideRequests/{requestId}, offers/{driverId}, rides/{rideId}
     public static final String EXTRA_REQUEST_ID = "requestId";
+    public static final String EXTRA_DRIVER_ID = "driverId";
+    public static final String EXTRA_RIDE_ID = "rideId";
 
     // Coordonnées du trajet (RideRequestActivity -> VehicleChoiceActivity), en double
     public static final String EXTRA_DEPARTURE_LAT = "departureLat";
