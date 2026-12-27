@@ -41,6 +41,15 @@ The app has 12 activities in total. `LoginActivity` is the launcher activity.
 - Android Studio with the Android SDK
 - An Android phone or emulator (minimum Android version: API 24)
 
+### Configure Firebase
+
+`google-services.json` is not in Git. Ask Safouane for it and place it at
+`app/google-services.json`. The project compiles without it (as in CI), but
+Firebase features then fail at runtime.
+
+The Firestore security rules are in `firestore.rules`. After a change, publish
+them in the Firebase console (Firestore > Rules).
+
 ### Run the app
 
 1. On the phone, enable Developer options and USB debugging, then connect it to

@@ -10,3 +10,5 @@ captures/
 *.keystore
 *.jks
 .env
+# Configuration Firebase, à demander à Safouane
+app/google-services.json

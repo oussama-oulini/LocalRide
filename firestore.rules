@@ -1,0 +1,125 @@
+/*
+ * Projet : LocalRide
+ * Fichier : firestore.rules
+ * Description : Règles de sécurité Cloud Firestore (sections 5 et 8 de la fiche de conception)
+ * Responsable(s) :
+ * - Safouane NAIM
+ *
+ * Statuts utilisés :
+ *   rideRequests : ouverte, acceptee, annulee
+ *   offers       : envoyee, acceptee, refusee
+ *   rides        : acceptee à la création
+ */
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+
+    function estMoi(uid) {
+      return connecte() && request.auth.uid == uid;
+    }
+
+    // Champs modifiés par la mise à jour en cours
+    function modifies() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function demande(requestId) {
+      return get(/databases/$(database)/documents/rideRequests/$(requestId)).data;
+    }
+
+    // ---------------------------------------------------------------- Profils
+    match /users/{uid} {
+      allow read: if connecte();
+
+      allow create: if estMoi(uid)
+          && request.resource.data.role in ['passager', 'chauffeur'];
+
+      // Mon profil : tout sauf le rôle.
+      // Profil d'un autre : seulement une note de plus, après une course.
+      allow update: if (estMoi(uid) && !modifies().hasAny(['role']))
+          || (connecte()
+              && modifies().hasOnly(['note', 'nbNotes'])
+              && request.resource.data.nbNotes == resource.data.nbNotes + 1
+              && request.resource.data.note >= 0
+              && request.resource.data.note <= 5);
+    }
+
+    // ---------------------------------------------------------------- Demandes
+    match /rideRequests/{requestId} {
+      allow read: if connecte();
+
+      // Prix entre 70 % et 150 % ; 1 MAD de tolérance pour l'arrondi au dirham
+      allow create: if estMoi(request.resource.data.passengerId)
+          && request.resource.data.statut == 'ouverte'
+          && request.resource.data.prixReference > 0
+          && request.resource.data.prixPropose >= request.resource.data.prixReference * 0.7 - 1
+          && request.resource.data.prixPropose <= request.resource.data.prixReference * 1.5 + 1;
+
+      // Une demande ouverte peut seulement être acceptée ou annulée par son passager
+      allow update: if estMoi(resource.data.passengerId)
+          && modifies().hasOnly(['statut'])
+          && resource.data.statut == 'ouverte'
+          && request.resource.data.statut in ['acceptee', 'annulee'];
+
+      // -------------------------------------------------------------- Offres
+      match /offers/{driverId} {
+        allow read: if estMoi(driverId) || estMoi(demande(requestId).passengerId);
+
+        // Le chauffeur envoie ou modifie son offre, jamais sous le prix du passager
+        allow create, update: if estMoi(driverId)
+            && get(/databases/$(database)/documents/users/$(driverId)).data.role == 'chauffeur'
+            && demande(requestId).statut == 'ouverte'
+            && request.resource.data.statut == 'envoyee'
+            && request.resource.data.prix >= demande(requestId).prixPropose;
+
+        // Le passager répond : il ne change que le statut
+        allow update: if estMoi(demande(requestId).passengerId)
+            && demande(requestId).statut == 'ouverte'
+            && modifies().hasOnly(['statut'])
+            && resource.data.statut == 'envoyee'
+            && request.resource.data.statut in ['acceptee', 'refusee'];
+      }
+    }
+
+    // ---------------------------------------------------------------- Courses
+    match /rides/{rideId} {
+      function participant() {
+        return estMoi(resource.data.passengerId) || estMoi(resource.data.driverId);
+      }
+
+      // La demande, l'offre et la course doivent changer dans la même transaction
+      function acceptationValide() {
+        let course = request.resource.data;
+        let cheminDemande = /databases/$(database)/documents/rideRequests/$(course.requestId);
+        let cheminOffre = /databases/$(database)/documents/rideRequests/$(course.requestId)/offers/$(course.driverId);
+        return get(cheminDemande).data.passengerId == course.passengerId
+            && get(cheminDemande).data.statut == 'ouverte'
+            && getAfter(cheminDemande).data.statut == 'acceptee'
+            && get(cheminOffre).data.statut == 'envoyee'
+            && getAfter(cheminOffre).data.statut == 'acceptee'
+            && get(cheminOffre).data.prix == course.prixFinal;
+      }
+
+      allow read: if participant();
+
+      allow create: if estMoi(request.resource.data.passengerId)
+          && request.resource.data.statut == 'acceptee'
+          && request.resource.data.vehiculeVerifie == false
+          && acceptationValide();
+
+      // Les participants et le prix sont figés ; seul le passager valide le QR code,
+      // seul le chauffeur envoie sa position
+      allow update: if participant()
+          && !modifies().hasAny(['requestId', 'passengerId', 'driverId', 'prixFinal'])
+          && (!modifies().hasAny(['vehiculeVerifie']) || estMoi(resource.data.passengerId))
+          && (!modifies().hasAny(['positionChauffeur', 'chauffeurProche']) || estMoi(resource.data.driverId));
+    }
+
+    // Tout le reste, y compris les suppressions, est refusé par défaut
+  }
+}
