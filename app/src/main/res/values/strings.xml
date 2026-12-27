@@ -210,4 +210,17 @@
     <string name="negotiation_error_unavailable">Cette offre n\'est plus disponible ou son prix a changé.</string>
     <string name="negotiation_error_network">Action impossible. Vérifiez votre connexion Internet.</string>
 
+
+    <!-- Vérification du véhicule par QR code (VehicleVerification) - Safouane NAIM -->
+    <string name="qr_show">Afficher mon QR code</string>
+    <string name="qr_scan">Vérifier le véhicule (QR code)</string>
+    <string name="qr_verified">Véhicule vérifié</string>
+    <string name="qr_dialog_title">QR code de la course</string>
+    <string name="qr_dialog_message">Le passager doit scanner ce code avant le départ.</string>
+    <string name="qr_prompt">Scannez le QR code affiché par le chauffeur</string>
+    <string name="qr_success">Véhicule vérifié : c\'est bien votre chauffeur</string>
+    <string name="qr_error_wrong">Ce QR code ne correspond pas à votre course. Ne montez pas.</string>
+    <string name="qr_error_camera">Autorisez la caméra pour vérifier le véhicule.</string>
+    <string name="qr_error_save">Vérification non enregistrée. Vérifiez votre connexion Internet.</string>
+    <string name="qr_error_create">Impossible de créer le QR code.</string>
 </resources>

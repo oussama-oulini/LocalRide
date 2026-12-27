@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : zxing_capture.xml
+ Description : Écran du scanner ZXing (remplace celui de la bibliothèque, dont la consigne passait sous la barre de navigation)
+ Responsable(s) :
+ - Safouane NAIM
+-->
+<com.journeyapps.barcodescanner.DecoratedBarcodeView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zxing_barcode_scanner"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:ignore="UnusedResources" />

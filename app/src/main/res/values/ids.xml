@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : ids.xml
+ Description : Identifiants des vues créées en Java
+ Responsable(s) :
+ - Safouane NAIM
+-->
+<resources>
+    <!-- Image du QR code (VehicleVerification) -->
+    <item name="ivQrCode" type="id" />
+</resources>

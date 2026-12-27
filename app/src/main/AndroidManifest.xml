@@ -66,6 +66,11 @@
             android:name=".DriverRequestsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Safouane NAIM : scanner de QR code de ZXing, sans orientation imposée (paysage par défaut) -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            tools:remove="android:screenOrientation" />
     </application>
 
 </manifest>
