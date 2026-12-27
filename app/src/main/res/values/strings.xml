@@ -56,12 +56,12 @@
     <string name="profile_photo_soon">Changement de photo : bientôt disponible</string>
     <string name="profile_rating_value">%1$.1f / 5</string>
     <string name="profile_info_section">Informations personnelles</string>
-    <string name="hint_full_name">Nom complet</string>
     <string name="profile_alerts_section">Préférences d\'alerte</string>
     <string name="profile_vibration">Vibration « Je suis proche »</string>
     <string name="profile_notification">Notifications de course</string>
     <string name="profile_save">Enregistrer</string>
     <string name="profile_saved">Profil mis à jour</string>
+    <string name="profile_error_save">Profil non enregistré. Vérifiez votre connexion Internet puis réessayez.</string>
     <string name="profile_edit_enabled">Modification activée : changez vos informations puis enregistrez</string>
     <string name="profile_pref_on">%1$s : activé</string>
     <string name="profile_pref_off">%1$s : désactivé</string>
