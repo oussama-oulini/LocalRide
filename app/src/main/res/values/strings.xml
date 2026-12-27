@@ -99,8 +99,12 @@
     <string name="login_button">Se connecter</string>
     <string name="login_no_account">Pas encore de compte ?</string>
     <string name="login_create_account">Créer un compte</string>
-    <string name="login_demo_accounts">Comptes de démonstration (mot de passe : 123456)\npassager@localride.ma · chauffeur@localride.ma</string>
     <string name="login_error_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="login_error_network">Pas de connexion Internet. Réessayez.</string>
+    <string name="login_error_too_many">Trop de tentatives. Réessayez plus tard.</string>
+    <string name="login_error_generic">Connexion impossible. Réessayez.</string>
+    <string name="login_error_profile">Impossible de charger votre profil. Vérifiez votre connexion Internet.</string>
+    <string name="login_error_no_profile">Profil introuvable pour ce compte.</string>
     <string name="login_welcome">Bienvenue, %1$s !</string>
     <string name="show_password">Afficher le mot de passe</string>
     <string name="home_greeting">Bonjour, %1$s</string>
