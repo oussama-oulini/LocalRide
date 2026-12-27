@@ -92,6 +92,9 @@
     <string name="offer_error_invalid">Prix invalide</string>
     <string name="offer_error_low">Le prix doit être au moins %1$s MAD</string>
     <string name="offer_sent">Offre de %1$s MAD envoyée au passager</string>
+    <string name="offer_error_closed">Cette demande n\'est plus disponible.</string>
+    <string name="offer_error_refused">L\'offre a été refusée. Reconnectez-vous avec un compte chauffeur.</string>
+    <string name="offer_error_network">Action impossible. Vérifiez votre connexion Internet.</string>
     <string name="offer_none_options">Aucune</string>
     <string name="price_format">%1$s MAD</string>
 
