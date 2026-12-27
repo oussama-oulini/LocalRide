@@ -45,6 +45,9 @@
     <string name="error_password_match">Les mots de passe ne correspondent pas</string>
     <string name="error_seats">Entrez un nombre entre 1 et 8</string>
     <string name="error_terms">Vous devez accepter les conditions</string>
+    <string name="error_password_weak">Mot de passe trop faible. Choisissez-en un plus long.</string>
+    <string name="register_error_profile">Profil non enregistré. Vérifiez votre connexion Internet puis réessayez.</string>
+    <string name="register_error_generic">Inscription impossible. Réessayez.</string>
 
     <!-- Profil (ProfileActivity) -->
     <string name="profile_title">Mon profil</string>

@@ -17,14 +17,20 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.lifecycle.ViewModelProvider;
+
+import java.util.Map;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -36,6 +42,15 @@ public class RegisterActivity extends AppCompatActivity {
     private CheckBox cbTerms, cbShowPasswords;
     private Button btnRegister;
     private TextView tvGoLogin;
+    private ProgressBar pbRegister;
+
+    private Registration registration;
+
+    /** Actif pendant l'inscription : quitter l'écran laisserait un compte sans profil. */
+    private final OnBackPressedCallback blockBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() { }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +68,10 @@ public class RegisterActivity extends AppCompatActivity {
         initVehicleSpinner();
         initListeners();
         updateDriverSection();
+
+        getOnBackPressedDispatcher().addCallback(this, blockBack);
+        registration = new ViewModelProvider(this).get(Registration.class);
+        registration.getState().observe(this, this::showState);
     }
 
     private void initViews() {
@@ -71,6 +90,7 @@ public class RegisterActivity extends AppCompatActivity {
         cbShowPasswords = findViewById(R.id.cbShowPasswords);
         btnRegister = findViewById(R.id.btnRegister);
         tvGoLogin = findViewById(R.id.tvGoLogin);
+        pbRegister = findViewById(R.id.pbRegister);
     }
 
     /** Remplit le Spinner avec les types de véhicule (ArrayAdapter sur un tableau de ressources). */
@@ -109,7 +129,7 @@ public class RegisterActivity extends AppCompatActivity {
         updateDriverSection(); // après rotation de l'écran
     }
 
-    /** Valide le formulaire ; en cas de succès, retourne à LoginActivity avec l'e-mail du compte créé. */
+    /** Valide le formulaire puis crée le compte et le profil dans Firebase. */
     private void attemptRegister() {
         String lastName = etLastName.getText().toString().trim();
         String firstName = etFirstName.getText().toString().trim();
@@ -178,17 +198,72 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        String role = isDriverSelected() ? Constants.ROLE_CHAUFFEUR : Constants.ROLE_PASSAGER;
-        if (!MockAccountStore.register(email, password, firstName + " " + lastName, role)) {
-            etEmail.setError(getString(R.string.error_email_exists));
-            etEmail.requestFocus();
-            return;
-        }
+        Map<String, Object> profile = isDriverSelected()
+                ? Registration.driverProfile(firstName, lastName, email, phone,
+                        spVehicleType.getSelectedItem().toString(), etPlate.getText().toString().trim())
+                : Registration.passengerProfile(firstName, lastName, email, phone);
+        registration.register(email, password, profile);
+    }
 
-        // Succès : retour à l'écran de connexion avec l'e-mail du nouveau compte
-        Toast.makeText(this, R.string.register_success, Toast.LENGTH_LONG).show();
+    // ------------------------------------------------------------------ Résultat de l'inscription
+
+    private void showState(Registration.State state) {
+        setLoading(state == Registration.State.LOADING);
+        switch (state) {
+            case IDLE:
+            case LOADING:
+                return;
+            case SUCCESS:
+                openLogin();
+                return;
+            case ERROR_EMAIL_EXISTS:
+                showFieldError(etEmail, R.string.error_email_exists);
+                break;
+            case ERROR_EMAIL:
+                showFieldError(etEmail, R.string.error_email);
+                break;
+            case ERROR_PASSWORD:
+                showFieldError(etPassword, R.string.error_password_weak);
+                break;
+            case ERROR_NETWORK:
+                showMessage(R.string.login_error_network);
+                break;
+            case ERROR_TOO_MANY:
+                showMessage(R.string.login_error_too_many);
+                break;
+            case ERROR_PROFILE:
+                showMessage(R.string.register_error_profile);
+                break;
+            default:
+                showMessage(R.string.register_error_generic);
+                break;
+        }
+        registration.errorShown();
+    }
+
+    private void showFieldError(EditText field, @StringRes int message) {
+        field.setError(getString(message));
+        field.requestFocus();
+    }
+
+    private void showMessage(@StringRes int message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    /** Affiche la progression et bloque l'e-mail, les boutons et le retour pendant un appel à Firebase. */
+    private void setLoading(boolean loading) {
+        pbRegister.setVisibility(loading ? View.VISIBLE : View.GONE);
+        etEmail.setEnabled(!loading); // relu par openLogin
+        btnRegister.setEnabled(!loading);
+        tvGoLogin.setEnabled(!loading);
+        blockBack.setEnabled(loading);
+    }
+
+    /** Retour à l'écran de connexion avec l'e-mail du nouveau compte. */
+    private void openLogin() {
+        showMessage(R.string.register_success);
         Intent intent = new Intent(this, LoginActivity.class);
-        intent.putExtra(Constants.EXTRA_EMAIL, email);
+        intent.putExtra(Constants.EXTRA_EMAIL, etEmail.getText().toString().trim());
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
@@ -197,7 +272,7 @@ public class RegisterActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) { // flèche retour de la Toolbar
-            finish();
+            if (!blockBack.isEnabled()) finish();
             return true;
         }
         return super.onOptionsItemSelected(item);
