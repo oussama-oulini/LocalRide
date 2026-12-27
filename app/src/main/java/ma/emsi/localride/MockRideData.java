@@ -1,15 +1,11 @@
 /*
  * Projet : LocalRide
  * Fichier : MockRideData.java
- * Description : Lieux, coordonnées, distances et offres fictives de Marrakech
+ * Description : Lieux, coordonnées et distances fictives de Marrakech
  * Responsable(s) :
  * - Oussama OULINI
  */
 package ma.emsi.localride;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class MockRideData {
     public static final String DEFAULT_DEPARTURE = "Guéliz";
@@ -69,21 +65,6 @@ public final class MockRideData {
 
     public static double longitudeOf(String location) {
         return COORDINATES[indexOfLocation(location)][1];
-    }
-
-    public static List<Offer> sampleOffers(Ride ride) {
-        if (ride == null || ride.proposedPrice < 0f) {
-            throw new IllegalArgumentException("A ride with a non-negative proposed price is required.");
-        }
-        String vehicleType = ride.vehicleType == null
-                ? "Économique"
-                : ride.vehicleType;
-        float price = ride.proposedPrice;
-        List<Offer> offers = new ArrayList<>();
-        offers.add(new Offer("Youssef El Amrani", 4.8f, vehicleType, price, R.drawable.ic_person));
-        offers.add(new Offer("Amine Benali", 4.6f, vehicleType, price + 5f, R.drawable.ic_person));
-        offers.add(new Offer("Karim Mansouri", 4.9f, vehicleType, price + 8f, R.drawable.ic_person));
-        return Collections.unmodifiableList(offers);
     }
 
     private static int indexOfLocation(String location) {

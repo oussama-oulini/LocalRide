@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : MockRideDataTest.java
- * Description : Vérification des coordonnées, des distances fictives et des offres des chauffeurs
+ * Description : Vérification des coordonnées et des distances fictives
  * Responsable(s) :
  * - Oussama OULINI
  */
@@ -9,11 +9,8 @@ package ma.emsi.localride;
 
 import org.junit.Test;
 
-import java.util.List;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 public class MockRideDataTest {
 
@@ -49,18 +46,5 @@ public class MockRideDataTest {
     private static void assertInMarrakech(String location) {
         assertEquals(location, 31.62, MockRideData.latitudeOf(location), 0.05);
         assertEquals(location, -8.01, MockRideData.longitudeOf(location), 0.05);
-    }
-
-    @Test
-    public void offersNeverFallBelowPassengerPrice() {
-        Ride ride = new Ride("Guéliz", "Jemaa el-Fna", 3.8f, 1,
-                "01/12/2026", "18:00", "Taxi", "", 51f);
-
-        List<Offer> offers = MockRideData.sampleOffers(ride);
-
-        assertEquals(3, offers.size());
-        for (Offer offer : offers) {
-            assertTrue(offer.price >= ride.proposedPrice);
-        }
     }
 }
