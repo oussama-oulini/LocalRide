@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : MockRideDataTest.java
- * Description : Vérification des distances fictives et des offres des chauffeurs
+ * Description : Vérification des coordonnées, des distances fictives et des offres des chauffeurs
  * Responsable(s) :
  * - Oussama OULINI
  */
@@ -33,6 +33,22 @@ public class MockRideDataTest {
                 () -> MockRideData.distanceBetween("Unknown", "Guéliz"));
         assertThrows(IllegalArgumentException.class,
                 () -> MockRideData.distanceBetween("Guéliz", "Guéliz"));
+    }
+
+    @Test
+    public void everyLocationHasCoordinatesInMarrakech() {
+        assertInMarrakech(MockRideData.DEFAULT_DEPARTURE);
+        for (String destination : MockRideData.destinationsFrom(MockRideData.DEFAULT_DEPARTURE)) {
+            assertInMarrakech(destination);
+        }
+        assertEquals(31.6069, MockRideData.latitudeOf("Aéroport Marrakech"), 0.00001);
+        assertEquals(-8.0363, MockRideData.longitudeOf("Aéroport Marrakech"), 0.00001);
+        assertThrows(IllegalArgumentException.class, () -> MockRideData.latitudeOf("Unknown"));
+    }
+
+    private static void assertInMarrakech(String location) {
+        assertEquals(location, 31.62, MockRideData.latitudeOf(location), 0.05);
+        assertEquals(location, -8.01, MockRideData.longitudeOf(location), 0.05);
     }
 
     @Test

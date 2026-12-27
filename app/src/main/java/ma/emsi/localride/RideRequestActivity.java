@@ -72,12 +72,11 @@ public class RideRequestActivity extends AppCompatActivity {
         destinations.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spDestination.setAdapter(destinations);
 
-        Spinner passengerCount = findViewById(R.id.spPassengerCount);
         ArrayAdapter<String> passengers = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item,
                 new String[]{"1 passager", "2 passagers", "3 passagers", "4 passagers"});
         passengers.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        passengerCount.setAdapter(passengers);
+        spPassengerCount.setAdapter(passengers);
 
         btnDate.setText(formatDate());
         btnTime.setText(formatTime());
@@ -153,6 +152,10 @@ public class RideRequestActivity extends AppCompatActivity {
 
         Intent intent = new Intent(this, VehicleChoiceActivity.class);
         ride.putExtras(intent);
+        intent.putExtra(Constants.EXTRA_DEPARTURE_LAT, MockRideData.latitudeOf(ride.departure));
+        intent.putExtra(Constants.EXTRA_DEPARTURE_LNG, MockRideData.longitudeOf(ride.departure));
+        intent.putExtra(Constants.EXTRA_DESTINATION_LAT, MockRideData.latitudeOf(ride.destination));
+        intent.putExtra(Constants.EXTRA_DESTINATION_LNG, MockRideData.longitudeOf(ride.destination));
         intent.putExtra(Constants.EXTRA_USERNAME, getIntent().getStringExtra(Constants.EXTRA_USERNAME));
         intent.putExtra(Constants.EXTRA_ROLE, getIntent().getStringExtra(Constants.EXTRA_ROLE));
         intent.putExtra(Constants.EXTRA_EMAIL, getIntent().getStringExtra(Constants.EXTRA_EMAIL));

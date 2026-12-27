@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : MockRideData.java
- * Description : Lieux, distances et offres fictives de Marrakech
+ * Description : Lieux, coordonnées, distances et offres fictives de Marrakech
  * Responsable(s) :
  * - Oussama OULINI
  */
@@ -21,6 +21,16 @@ public final class MockRideData {
             "Menara Mall",
             "Marrakech Medina",
             "Aéroport Marrakech"
+    };
+
+    /** Latitude et longitude approximatives, dans le même ordre que LOCATIONS. */
+    private static final double[][] COORDINATES = {
+            {31.6340, -8.0100},
+            {31.6258, -7.9891},
+            {31.6306, -8.0169},
+            {31.6050, -8.0100},
+            {31.6295, -7.9811},
+            {31.6069, -8.0363}
     };
 
     private static final float[][] DISTANCES_KM = {
@@ -51,6 +61,14 @@ public final class MockRideData {
             throw new IllegalArgumentException("Departure and destination must differ.");
         }
         return DISTANCES_KM[departureIndex][destinationIndex];
+    }
+
+    public static double latitudeOf(String location) {
+        return COORDINATES[indexOfLocation(location)][0];
+    }
+
+    public static double longitudeOf(String location) {
+        return COORDINATES[indexOfLocation(location)][1];
     }
 
     public static List<Offer> sampleOffers(Ride ride) {
