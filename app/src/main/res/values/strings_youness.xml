@@ -10,7 +10,17 @@
 
     <!-- Suivi GPS (LiveTrackingActivity) -->
     <string name="tracking_title">Suivi de la course</string>
-    <string name="tracking_map_hint">Carte simulée · Marrakech</string>
+    <string name="map_attribution">© OpenStreetMap</string>
+    <string name="map_start">Départ</string>
+    <string name="map_destination">Destination</string>
+    <string name="map_driver">Chauffeur</string>
+    <string name="map_hint_simulated">Position simulée</string>
+    <string name="map_hint_gps">Position GPS réelle</string>
+    <string name="map_hint_searching">Recherche du signal GPS…</string>
+    <string name="map_hint_unavailable">GPS indisponible : position simulée</string>
+    <string name="map_hint_no_position">GPS indisponible</string>
+    <string name="map_hint_driver">Position du chauffeur</string>
+    <string name="map_hint_waiting">En attente de la position du chauffeur</string>
     <string name="tracking_status_on_way">Chauffeur en route</string>
     <string name="tracking_status_nearby">Chauffeur à proximité</string>
     <string name="tracking_status_arrived">Chauffeur arrivé</string>

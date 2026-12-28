@@ -74,6 +74,8 @@ public class NavigationFlowTest {
         onView(withId(R.id.btnAccept)).perform(click());
         onView(withText(R.string.negotiation_accept)).inRoot(isDialog()).perform(click());
         onView(withId(R.id.tvDestinationPin)).check(matches(withText("Jemaa el-Fna")));
+        onView(withId(R.id.rideMap)).check(matches(isDisplayed()));
+        onView(withId(R.id.tvMapHint)).check(matches(withText(R.string.map_hint_simulated)));
         onView(withId(R.id.btnVerifyVehicle)).check(matches(not(isDisplayed()))); // rien à vérifier
         onView(withId(R.id.btnNearby)).check(matches(not(isDisplayed())));        // réservé au chauffeur
         onView(withId(R.id.btnEnd)).perform(scrollTo(), click());

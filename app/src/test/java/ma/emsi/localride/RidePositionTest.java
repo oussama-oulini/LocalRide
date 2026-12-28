@@ -29,9 +29,20 @@ public class RidePositionTest {
     }
 
     @Test
-    public void positionBeyondTheRouteIsLimited() {
+    public void driverFartherThanTheStartHasNoProgress() {
         assertEquals(0, RidePosition.progressOf(GUELIZ, MEDINA, new GeoPoint(31.65, -8.05)));
-        assertEquals(100, RidePosition.progressOf(GUELIZ, MEDINA, new GeoPoint(31.60, -7.90)));
+        assertEquals(0, RidePosition.progressOf(GUELIZ, MEDINA, new GeoPoint(31.60, -7.90)));
+    }
+
+    @Test
+    public void driverArrivesWithinFiftyMeters() {
+        assertEquals(100, RidePosition.progressOf(GUELIZ, MEDINA, new GeoPoint(31.6261, -7.9891))); // 33 m
+        assertEquals(97, RidePosition.progressOf(GUELIZ, MEDINA, new GeoPoint(31.6264, -7.9891)));  // 67 m
+    }
+
+    @Test
+    public void distanceIsInMeters() {
+        assertEquals(111195, RidePosition.distanceMeters(new GeoPoint(31, -8), new GeoPoint(32, -8)), 1);
     }
 
     @Test

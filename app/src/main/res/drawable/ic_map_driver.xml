@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : LocalRide
+ Fichier : ic_map_driver.xml
+ Description : Marqueur du chauffeur sur la carte
+ Responsable(s) :
+ - Youness BOUSWIR
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="36dp"
+        android:height="36dp"
+        android:drawable="@drawable/ic_logo" />
+</layer-list>

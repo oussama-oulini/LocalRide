@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : LiveTrackingActivity.java
- * Description : Suivi en temps réel de la course (Firestore, GPS simulé), QR code, alerte « Je suis proche », annulation et notation
+ * Description : Suivi en temps réel de la course (Firestore, carte OpenStreetMap, GPS), QR code, alerte « Je suis proche », annulation et notation
  * Responsable(s) :
  * - Youness BOUSWIR
  */
@@ -16,8 +16,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -56,6 +54,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
 
     private static final String STATE_PROGRESS = "state_progress";
     private static final String STATE_NEARBY = "state_nearby";
+    private static final String STATE_LOCATION_ASKED = "state_location_asked";
 
     private static final int TICK_MS = 1000;
     private static final int STEP_PERCENT = 5;
@@ -66,11 +65,9 @@ public class LiveTrackingActivity extends AppCompatActivity {
     private static final float DEFAULT_PRICE = 45f;
     private static final float DEFAULT_RATING = 4.8f;
     private static final String DEFAULT_DESTINATION = "Jemaa el-Fna";
-    private static final float MARKER_MARGIN_DP = 16f;
 
-    private FrameLayout flMap;
-    private ImageView ivCarMarker;
-    private TextView tvStatus, tvOther, tvDestination, tvDestinationPin;
+    private RideMapView rideMap;
+    private TextView tvMapHint, tvStatus, tvOther, tvDestination, tvDestinationPin;
     private TextView tvDistance, tvDuration, tvPrice;
     private ProgressBar pbProgress;
     private Button btnNearby, btnEnd, btnCancel;
@@ -92,6 +89,11 @@ public class LiveTrackingActivity extends AppCompatActivity {
     private Double myRealRating;   // null tant que le profil n'est pas lu
     private boolean resumed, busy, endPromptShown;
     private AlertDialog endDialog;
+
+    // Position du chauffeur
+    private DriverLocation driverLocation; // null pour le passager et pour une course fictive
+    private GeoPoint driverPosition;       // vraie position (GPS du chauffeur, ou reçue par le passager)
+    private boolean gpsActive, gpsUnavailable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -116,6 +118,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
             progress = savedInstanceState.getInt(STATE_PROGRESS, 0);
             nearbySent = savedInstanceState.getBoolean(STATE_NEARBY, false);
         }
+        if (rideRef != null && isDriver) createDriverLocation(savedInstanceState);
         updateProgressUi();
     }
 
@@ -141,8 +144,9 @@ public class LiveTrackingActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        flMap = findViewById(R.id.flMap);
-        ivCarMarker = findViewById(R.id.ivCarMarker);
+        rideMap = findViewById(R.id.rideMap);
+        findViewById(R.id.flMap).setClipToOutline(true); // coins arrondis
+        tvMapHint = findViewById(R.id.tvMapHint);
         tvStatus = findViewById(R.id.tvStatus);
         tvOther = findViewById(R.id.tvOther);
         tvDestination = findViewById(R.id.tvDestination);
@@ -200,16 +204,17 @@ public class LiveTrackingActivity extends AppCompatActivity {
         if (distance != null) distanceKm = distance.floatValue();
         start = ride.getGeoPoint("trajet.coordonnees.depart");
         end = ride.getGeoPoint("trajet.coordonnees.destination");
+        if (RidePosition.isKnown(start, end)) rideMap.showRoute(start, end);
         fillDetails();
     }
 
     /** Position et alerte envoyées par le chauffeur ; lui-même reprend ainsi sa course où il l'avait laissée. */
     private void readDriverState(boolean firstRead) {
         GeoPoint position = ride.getGeoPoint("positionChauffeur");
-        if (position != null && RidePosition.isKnown(start, end)) {
-            boolean wasArrived = isArrived();
+        if (position != null && !isDriver) {
+            followDriver(position);
+        } else if (position != null && firstRead && RidePosition.isKnown(start, end)) {
             progress = Math.max(progress, RidePosition.progressOf(start, end, position));
-            if (!isDriver && !wasArrived && isArrived()) showMessage(R.string.tracking_arrived);
         }
         if (Boolean.TRUE.equals(ride.getBoolean("chauffeurProche")) && !nearbySent) {
             nearbySent = true;
@@ -218,6 +223,15 @@ public class LiveTrackingActivity extends AppCompatActivity {
                 showMessage(R.string.tracking_nearby_received);
             }
         }
+    }
+
+    /** Nouvelle position réelle : la distance restante en dépend si le trajet est connu. */
+    private void followDriver(GeoPoint position) {
+        driverPosition = position;
+        if (!RidePosition.isKnown(start, end)) return;
+        boolean wasArrived = isArrived();
+        progress = RidePosition.progressOf(start, end, position);
+        if (!wasArrived && isArrived()) showMessage(R.string.tracking_arrived);
     }
 
     /** L'autre participant peut terminer ou annuler la course pendant que cet écran est ouvert. */
@@ -229,6 +243,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
             openHome(null);
         } else if (RideClosing.STATUS_FINISHED.equals(status)) {
             stopTicker();
+            if (driverLocation != null) driverLocation.disable();
             Double givenRating = ride.getDouble(RideClosing.ratingField(isDriver));
             if (givenRating != null) {
                 openHistory(givenRating.floatValue());
@@ -236,8 +251,9 @@ public class LiveTrackingActivity extends AppCompatActivity {
                 endPromptShown = true;
                 if (endDialog == null || !endDialog.isShowing()) showEndDialog();
             }
-        } else if (resumed) {
-            startTicker();
+        } else {
+            if (driverLocation != null) driverLocation.enable();
+            if (resumed) startTicker();
         }
     }
 
@@ -260,9 +276,12 @@ public class LiveTrackingActivity extends AppCompatActivity {
     }
 
     private void publishPosition() {
-        if (rideRef == null || !isDriver || !RidePosition.isKnown(start, end)) return;
-        if (progress % PUBLISH_PERCENT != 0) return;
-        rideRef.update("positionChauffeur", RidePosition.at(start, end, progress))
+        if (rideRef == null || !isDriver || gpsActive || !RidePosition.isKnown(start, end)) return;
+        if (progress % PUBLISH_PERCENT == 0 || isArrived()) sendPosition(RidePosition.at(start, end, progress));
+    }
+
+    private void sendPosition(GeoPoint position) {
+        rideRef.update("positionChauffeur", position)
                 .addOnFailureListener(e -> Log.w(TAG, "Position non envoyée", e));
     }
 
@@ -270,12 +289,58 @@ public class LiveTrackingActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    // ------------------------------------------------------------------ Simulation GPS
+    // ------------------------------------------------------------------ GPS du chauffeur
 
-    /** Le passager suit la position du chauffeur ; sans coordonnées, chacun simule de son côté. */
+    private void createDriverLocation(Bundle state) {
+        boolean asked = state != null && state.getBoolean(STATE_LOCATION_ASKED, false);
+        driverLocation = new DriverLocation(this, asked, new DriverLocation.Listener() {
+            @Override
+            public void onLocation(GeoPoint position) {
+                if (isFinishing() || !isOpen()) return;
+                gpsActive = true;
+                if (RidePosition.isKnown(start, end)) stopTicker(); // la vraie position remplace la simulation
+                followDriver(position);
+                if (!busy) sendPosition(position);
+                updateProgressUi();
+            }
+
+            @Override
+            public void onUnavailable() {
+                gpsUnavailable = true;
+                updateMap();
+                if (resumed) startTicker();
+            }
+        });
+    }
+
+    /** Position à afficher : réelle si possible, sinon simulée sur le trajet, sinon null. */
+    private GeoPoint shownPosition() {
+        if (driverPosition != null) return driverPosition;
+        boolean simulated = isDriver && gpsUnavailable && RidePosition.isKnown(start, end);
+        return simulated ? RidePosition.at(start, end, progress) : null;
+    }
+
+    private void updateMap() {
+        rideMap.showDriver(shownPosition());
+        tvMapHint.setText(mapHint());
+    }
+
+    @StringRes
+    private int mapHint() {
+        if (rideRef == null) return R.string.map_hint_simulated;
+        if (!isDriver) return driverPosition != null ? R.string.map_hint_driver : R.string.map_hint_waiting;
+        if (gpsActive) return R.string.map_hint_gps;
+        if (!gpsUnavailable) return R.string.map_hint_searching;
+        return RidePosition.isKnown(start, end) ? R.string.map_hint_unavailable : R.string.map_hint_no_position;
+    }
+
+    // ------------------------------------------------------------------ Simulation (course fictive ou sans GPS)
+
+    /** Sans coordonnées, chacun simule la distance ; sinon seul un chauffeur sans GPS simule sa position. */
     private boolean isSimulatedHere() {
         if (rideRef == null) return true;
-        return isOpen() && !busy && (isDriver || !RidePosition.isKnown(start, end));
+        if (!isOpen() || busy) return false;
+        return !RidePosition.isKnown(start, end) || (isDriver && gpsUnavailable && !gpsActive);
     }
 
     private boolean isArrived() {
@@ -315,7 +380,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
         pbProgress.setProgress(progress);
         tvStatus.setText(getString(statusLabel()));
         updateButtons();
-        moveMarker();
+        updateMap();
     }
 
     private int statusLabel() {
@@ -330,15 +395,6 @@ public class LiveTrackingActivity extends AppCompatActivity {
         btnEnd.setEnabled(ready);
         btnCancel.setEnabled(ready);
         btnCancel.setVisibility(isArrived() || (ride != null && !open) ? View.GONE : View.VISIBLE);
-    }
-
-    /** Déplace le marqueur sur la carte simulée selon la progression. */
-    private void moveMarker() {
-        flMap.post(() -> {
-            float margin = MARKER_MARGIN_DP * getResources().getDisplayMetrics().density;
-            float travel = flMap.getWidth() - ivCarMarker.getWidth() - 2 * margin;
-            ivCarMarker.setTranslationX(Math.max(0f, travel) * progress / 100f);
-        });
     }
 
     // ------------------------------------------------------------------ Actions
@@ -479,12 +535,14 @@ public class LiveTrackingActivity extends AppCompatActivity {
         super.onResume();
         Log.d(TAG, "onResume");
         resumed = true;
+        rideMap.onResume();
         startTicker();
     }
 
     @Override
     protected void onPause() {
         resumed = false;
+        rideMap.onPause();
         stopTicker();
         super.onPause();
         Log.d(TAG, "onPause");
@@ -511,6 +569,7 @@ public class LiveTrackingActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_PROGRESS, progress);
         outState.putBoolean(STATE_NEARBY, nearbySent);
+        if (driverLocation != null) outState.putBoolean(STATE_LOCATION_ASKED, driverLocation.wasAsked());
     }
 
     @Override

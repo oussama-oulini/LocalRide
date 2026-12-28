@@ -5,7 +5,7 @@ and drivers with a fare negotiation flow and real-time GPS tracking. The
 backend relies on Firebase: there is no server to host.
 
 > **Status:** the 12 screens and their navigation are in place and currently run
-> on mock data. The Firebase and Google Maps integration is in progress.
+> on mock data. The Firebase and map integration is in progress.
 
 ## Features
 
@@ -24,7 +24,8 @@ The app has 12 activities in total. `LoginActivity` is the launcher activity.
 - Android Studio (minimum Android SDK: 24)
 - Firebase Authentication and Cloud Firestore (free Spark plan, without Cloud
   Functions or Cloud Storage)
-- Google Maps SDK
+- OpenStreetMap with osmdroid for the map (free, no API key)
+- Android `LocationManager` for the driver's GPS position
 - ZXing for the QR code
 
 ## Team
