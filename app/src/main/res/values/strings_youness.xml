@@ -23,10 +23,16 @@
     <string name="tracking_btn_end">Terminer la course</string>
     <string name="tracking_btn_cancel">Annuler la course</string>
     <string name="tracking_nearby_sent">Passager prévenu : vous êtes proche</string>
+    <string name="tracking_nearby_received">Votre chauffeur est proche</string>
     <string name="tracking_arrived">Vous êtes arrivé à destination</string>
     <string name="tracking_cancel_title">Annuler la course ?</string>
     <string name="tracking_cancel_message">Votre note passera de %1$.1f à %2$.1f (-0,2 étoile).</string>
+    <string name="tracking_cancel_message_unknown">Votre note baissera de 0,2 étoile.</string>
     <string name="tracking_cancel_confirm">Oui, annuler</string>
+    <string name="tracking_cancelled">La course a été annulée</string>
+    <string name="tracking_error_load">Course indisponible. Vérifiez votre connexion Internet.</string>
+    <string name="tracking_error_closed">Cette course est déjà fermée.</string>
+    <string name="tracking_error_save">Enregistrement impossible. Vérifiez votre connexion Internet.</string>
     <string name="tracking_end_title">Fin de course</string>
     <string name="tracking_end_message">Notez %1$s</string>
 

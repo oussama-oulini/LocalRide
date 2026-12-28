@@ -137,9 +137,15 @@
 
             <!-- Actions -->
             <Button
+                android:id="@+id/btnVerifyVehicle"
+                style="@style/Widget.LocalRide.Button.Outline"
+                android:layout_marginTop="20dp"
+                android:text="@string/qr_scan" />
+
+            <Button
                 android:id="@+id/btnNearby"
                 style="@style/Widget.LocalRide.Button"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/tracking_btn_nearby"
                 android:visibility="gone" />
 
