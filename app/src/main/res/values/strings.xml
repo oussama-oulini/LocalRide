@@ -45,6 +45,9 @@
     <string name="error_password_match">Les mots de passe ne correspondent pas</string>
     <string name="error_seats">Entrez un nombre entre 1 et 8</string>
     <string name="error_terms">Vous devez accepter les conditions</string>
+    <string name="error_password_weak">Mot de passe trop faible. Choisissez-en un plus long.</string>
+    <string name="register_error_profile">Profil non enregistré. Vérifiez votre connexion Internet puis réessayez.</string>
+    <string name="register_error_generic">Inscription impossible. Réessayez.</string>
 
     <!-- Profil (ProfileActivity) -->
     <string name="profile_title">Mon profil</string>
@@ -53,12 +56,12 @@
     <string name="profile_photo_soon">Changement de photo : bientôt disponible</string>
     <string name="profile_rating_value">%1$.1f / 5</string>
     <string name="profile_info_section">Informations personnelles</string>
-    <string name="hint_full_name">Nom complet</string>
     <string name="profile_alerts_section">Préférences d\'alerte</string>
     <string name="profile_vibration">Vibration « Je suis proche »</string>
     <string name="profile_notification">Notifications de course</string>
     <string name="profile_save">Enregistrer</string>
     <string name="profile_saved">Profil mis à jour</string>
+    <string name="profile_error_save">Profil non enregistré. Vérifiez votre connexion Internet puis réessayez.</string>
     <string name="profile_edit_enabled">Modification activée : changez vos informations puis enregistrez</string>
     <string name="profile_pref_on">%1$s : activé</string>
     <string name="profile_pref_off">%1$s : désactivé</string>
@@ -89,6 +92,9 @@
     <string name="offer_error_invalid">Prix invalide</string>
     <string name="offer_error_low">Le prix doit être au moins %1$s MAD</string>
     <string name="offer_sent">Offre de %1$s MAD envoyée au passager</string>
+    <string name="offer_error_closed">Cette demande n\'est plus disponible.</string>
+    <string name="offer_error_refused">L\'offre a été refusée. Reconnectez-vous avec un compte chauffeur.</string>
+    <string name="offer_error_network">Action impossible. Vérifiez votre connexion Internet.</string>
     <string name="offer_none_options">Aucune</string>
     <string name="price_format">%1$s MAD</string>
 

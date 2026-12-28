@@ -185,6 +185,15 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/register_button" />
 
+            <!-- Visible pendant les appels à Firebase -->
+            <ProgressBar
+                android:id="@+id/pbRegister"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvGoLogin"
                 android:layout_width="match_parent"

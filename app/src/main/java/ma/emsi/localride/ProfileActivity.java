@@ -9,7 +9,6 @@ package ma.emsi.localride;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -18,6 +17,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,21 +27,23 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.Toolbar;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String STATE_EDIT_MODE = "state_edit_mode";
-    private static final String STATE_USERNAME = "state_username";
-
-    // Données fictives (la base de données sera intégrée plus tard)
-    private static final float FAKE_RATING = 4.8f;
-    private static final String FAKE_PHONE = "0612345678";
 
     private TextView tvFullName, tvRole, tvRatingValue;
-    private EditText etName, etPhone, etEmail;
+    private RatingBar ratingBar;
+    private EditText etFirstName, etLastName, etPhone, etEmail, etPlate;
     private Button btnSave;
+    private ProgressBar pbProfile;
     private SwitchCompat swVibration, swNotification;
 
+    private UserProfile userProfile;
     private String username;
     private String role;
     private boolean editMode = false;
@@ -57,7 +59,7 @@ public class ProfileActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        // Données reçues de HomeActivity ou DriverRequestsActivity
+        // Nom et rôle reçus de l'écran précédent, affichés en attendant Firestore
         Intent intent = getIntent();
         username = intent.getStringExtra(Constants.EXTRA_USERNAME);
         role = intent.getStringExtra(Constants.EXTRA_ROLE);
@@ -65,47 +67,78 @@ public class ProfileActivity extends AppCompatActivity {
         if (role == null) role = Constants.ROLE_PASSAGER;
 
         initViews();
-        fillProfile();
+        showIdentity();
+        swVibration.setChecked(MockUserPreferences.isVibrationEnabled(this));
+        swNotification.setChecked(MockUserPreferences.areNotificationsEnabled(this));
         initListeners();
+        editMode = savedInstanceState != null && savedInstanceState.getBoolean(STATE_EDIT_MODE, false);
 
-        if (savedInstanceState != null) { // rotation de l'écran
-            username = savedInstanceState.getString(STATE_USERNAME, username);
-            tvFullName.setText(username);
-            setEditMode(savedInstanceState.getBoolean(STATE_EDIT_MODE, false));
-        }
+        userProfile = new ViewModelProvider(this).get(UserProfile.class);
+        userProfile.getProfile().observe(this, this::showProfile);
+        userProfile.getState().observe(this, this::showState);
+        userProfile.load();
     }
 
     private void initViews() {
         tvFullName = findViewById(R.id.tvFullName);
         tvRole = findViewById(R.id.tvRole);
         tvRatingValue = findViewById(R.id.tvRatingValue);
-        etName = findViewById(R.id.etName);
+        ratingBar = findViewById(R.id.ratingBar);
+        etFirstName = findViewById(R.id.etFirstName);
+        etLastName = findViewById(R.id.etLastName);
         etPhone = findViewById(R.id.etPhone);
         etEmail = findViewById(R.id.etEmail);
+        etPlate = findViewById(R.id.etPlate);
         btnSave = findViewById(R.id.btnSave);
+        pbProfile = findViewById(R.id.pbProfile);
         swVibration = findViewById(R.id.swVibration);
         swNotification = findViewById(R.id.swNotification);
     }
 
-    /** Affiche les informations (fictives) de l'utilisateur. */
-    private void fillProfile() {
+    private void showIdentity() {
         tvFullName.setText(username);
         tvRole.setText(isDriver() ? R.string.role_chauffeur : R.string.role_passager);
+        etPlate.setVisibility(isDriver() ? View.VISIBLE : View.GONE);
+    }
 
-        float rating = MockUserPreferences.getRating(this, FAKE_RATING);
-        RatingBar ratingBar = findViewById(R.id.ratingBar);
+    /** Affiche le profil lu dans users/{uid}. */
+    private void showProfile(DocumentSnapshot profile) {
+        username = text(profile, "prenom") + " " + text(profile, "nom");
+        if (profile.getString("role") != null) role = profile.getString("role");
+        showIdentity();
+
+        Double note = profile.getDouble("note");
+        float rating = note == null ? 0f : note.floatValue();
         ratingBar.setRating(rating);
         tvRatingValue.setText(getString(R.string.profile_rating_value, rating));
 
-        etName.setText(username);
-        etPhone.setText(FAKE_PHONE);
-        String email = getIntent().getStringExtra(Constants.EXTRA_EMAIL);
-        if (email == null || email.isEmpty()) {
-            email = username.toLowerCase().replace(" ", ".") + "@localride.ma";
+        etEmail.setText(text(profile, "email"));
+        etPlate.setText(text(profile, "plaque"));
+        if (editMode) return; // après une rotation, la saisie en cours est restaurée
+        etFirstName.setText(text(profile, "prenom"));
+        etLastName.setText(text(profile, "nom"));
+        etPhone.setText(text(profile, "telephone"));
+    }
+
+    private static String text(DocumentSnapshot profile, String field) {
+        String value = profile.getString(field);
+        return value == null ? "" : value;
+    }
+
+    private void showState(UserProfile.State state) {
+        boolean busy = state == UserProfile.State.LOADING || state == UserProfile.State.SAVING;
+        pbProfile.setVisibility(busy ? View.VISIBLE : View.GONE);
+        updateFields(editMode && !busy);
+
+        if (state == UserProfile.State.SAVED) {
+            username = etFirstName.getText().toString().trim() + " " + etLastName.getText().toString().trim();
+            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+            goToHome();
+        } else if (state == UserProfile.State.ERROR_LOAD || state == UserProfile.State.ERROR_SAVE) {
+            Toast.makeText(this, state == UserProfile.State.ERROR_LOAD
+                    ? R.string.login_error_profile : R.string.profile_error_save, Toast.LENGTH_LONG).show();
+            userProfile.errorShown();
         }
-        etEmail.setText(email);
-        swVibration.setChecked(MockUserPreferences.isVibrationEnabled(this));
-        swNotification.setChecked(MockUserPreferences.areNotificationsEnabled(this));
     }
 
     private void initListeners() {
@@ -152,8 +185,7 @@ public class ProfileActivity extends AppCompatActivity {
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_edit) {
-                setEditMode(true);
-                Toast.makeText(this, R.string.profile_edit_enabled, Toast.LENGTH_SHORT).show();
+                startEditing();
                 return true;
             } else if (id == R.id.action_history) {
                 Intent intent = new Intent(this, RideHistoryActivity.class);
@@ -175,6 +207,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .setTitle(R.string.logout_title)
                 .setMessage(R.string.logout_message)
                 .setPositiveButton(R.string.menu_logout, (dialog, which) -> {
+                    FirebaseAuth.getInstance().signOut();
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
@@ -185,44 +218,50 @@ public class ProfileActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Édition
 
-    /** Active ou désactive la modification des champs et du bouton Enregistrer. */
-    private void setEditMode(boolean enabled) {
-        editMode = enabled;
-        etName.setEnabled(enabled);
+    /** Modification possible seulement si le profil est chargé ; sinon on relance sa lecture. */
+    private void startEditing() {
+        if (userProfile.getProfile().getValue() == null) {
+            userProfile.load();
+            return;
+        }
+        if (userProfile.getState().getValue() == UserProfile.State.SAVING) return;
+        editMode = true;
+        updateFields(true);
+        etFirstName.requestFocus();
+        Toast.makeText(this, R.string.profile_edit_enabled, Toast.LENGTH_SHORT).show();
+    }
+
+    /** L'e-mail (lié à Firebase Auth) et la plaque restent en lecture seule. */
+    private void updateFields(boolean enabled) {
+        etFirstName.setEnabled(enabled);
+        etLastName.setEnabled(enabled);
         etPhone.setEnabled(enabled);
-        etEmail.setEnabled(enabled);
         btnSave.setEnabled(enabled);
-        if (enabled) etName.requestFocus();
     }
 
     private void saveProfile() {
-        String name = etName.getText().toString().trim();
+        String firstName = etFirstName.getText().toString().trim();
+        String lastName = etLastName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim().replace(" ", "");
-        String email = etEmail.getText().toString().trim();
 
         View firstInvalid = null;
-        if (name.length() < 2) {
-            etName.setError(getString(R.string.error_required));
-            firstInvalid = etName;
+        if (firstName.isEmpty()) {
+            etFirstName.setError(getString(R.string.error_required));
+            firstInvalid = etFirstName;
+        }
+        if (lastName.isEmpty()) {
+            etLastName.setError(getString(R.string.error_required));
+            if (firstInvalid == null) firstInvalid = etLastName;
         }
         if (!phone.matches("^(0|\\+212)[5-7][0-9]{8}$")) {
             etPhone.setError(getString(R.string.error_phone));
             if (firstInvalid == null) firstInvalid = etPhone;
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.error_email));
-            if (firstInvalid == null) firstInvalid = etEmail;
-        }
         if (firstInvalid != null) {
             firstInvalid.requestFocus();
             return;
         }
-
-        username = name;
-        tvFullName.setText(username);
-        setEditMode(false);
-        Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
-        goToHome();
+        userProfile.save(firstName, lastName, phone);
     }
 
     // ------------------------------------------------------------------ Navigation
@@ -233,7 +272,9 @@ public class ProfileActivity extends AppCompatActivity {
         Intent intent = new Intent(this, destination);
         intent.putExtra(Constants.EXTRA_USERNAME, username);
         intent.putExtra(Constants.EXTRA_ROLE, role);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        // La liste du chauffeur est conservée ; l'accueil du passager est recréé pour afficher le nouveau nom
+        if (isDriver()) intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
     }
@@ -251,6 +292,5 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_EDIT_MODE, editMode);
-        outState.putString(STATE_USERNAME, username);
     }
 }

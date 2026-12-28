@@ -196,5 +196,13 @@
             android:id="@+id/btnSendOffer"
             style="@style/Widget.LocalRide.Button"
             android:text="@string/offer_send" />
+
+        <!-- Visible pendant les appels à Firestore -->
+        <ProgressBar
+            android:id="@+id/pbSendOffer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
