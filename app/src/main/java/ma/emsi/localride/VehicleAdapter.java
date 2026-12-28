@@ -59,7 +59,7 @@ public class VehicleAdapter extends ArrayAdapter<Vehicle> {
 
     /** Prix proposé = prix de référence × pourcentage choisi avec la SeekBar (arrondi au dirham). */
     public float getProposedPrice(Vehicle item) {
-        return Math.round(item.referencePrice * pricePercent / 100f);
+        return PriceCalculator.proposedPrice(Math.round(item.referencePrice), pricePercent);
     }
 
     // Un véhicule trop petit pour le nombre de passagers n'est pas sélectionnable

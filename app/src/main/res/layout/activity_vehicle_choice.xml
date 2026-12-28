@@ -55,5 +55,13 @@
             android:id="@+id/btnPublish"
             style="@style/Widget.LocalRide.Button"
             android:text="@string/vehicle_publish" />
+
+        <!-- Remplace le bouton pendant la publication -->
+        <ProgressBar
+            android:id="@+id/pbPublish"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

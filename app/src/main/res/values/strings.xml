@@ -99,8 +99,12 @@
     <string name="login_button">Se connecter</string>
     <string name="login_no_account">Pas encore de compte ?</string>
     <string name="login_create_account">Créer un compte</string>
-    <string name="login_demo_accounts">Comptes de démonstration (mot de passe : 123456)\npassager@localride.ma · chauffeur@localride.ma</string>
     <string name="login_error_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="login_error_network">Pas de connexion Internet. Réessayez.</string>
+    <string name="login_error_too_many">Trop de tentatives. Réessayez plus tard.</string>
+    <string name="login_error_generic">Connexion impossible. Réessayez.</string>
+    <string name="login_error_profile">Impossible de charger votre profil. Vérifiez votre connexion Internet.</string>
+    <string name="login_error_no_profile">Profil introuvable pour ce compte.</string>
     <string name="login_welcome">Bienvenue, %1$s !</string>
     <string name="show_password">Afficher le mot de passe</string>
     <string name="home_greeting">Bonjour, %1$s</string>
@@ -170,6 +174,8 @@
     <string name="vehicle_hint_fair">Prix juste : proche du prix de référence</string>
     <string name="vehicle_hint_high">Prix attractif : réponse plus rapide des chauffeurs</string>
     <string name="vehicle_publish">Publier la demande</string>
+    <string name="vehicle_error_network">Publication impossible. Vérifiez votre connexion Internet.</string>
+    <string name="vehicle_error_refused">La demande a été refusée. Reconnectez-vous puis réessayez.</string>
     <string name="vehicle_published">Demande publiée à %1$s MAD</string>
     <plurals name="vehicle_seats">
         <item quantity="one">%1$d place</item>
@@ -187,7 +193,6 @@
     <!-- Négociation (NegotiationActivity) - Safouane NAIM -->
     <string name="negotiation_title">Offre du chauffeur</string>
     <string name="negotiation_driver_photo">Photo du chauffeur</string>
-    <string name="negotiation_vehicle_format">%1$s · %2$s</string>
     <string name="negotiation_offer_section">Prix proposé par le chauffeur</string>
     <string name="negotiation_price_higher">Votre prix : %1$s MAD (+%2$s MAD)</string>
     <string name="negotiation_price_equal">Égal à votre prix (%1$s MAD)</string>
@@ -202,5 +207,20 @@
     <string name="negotiation_dialog_message">Accepter l\'offre de %1$s pour %2$s MAD ?</string>
     <string name="negotiation_accepted">Course confirmée avec %1$s</string>
     <string name="negotiation_refused">Offre refusée</string>
+    <string name="negotiation_error_unavailable">Cette offre n\'est plus disponible ou son prix a changé.</string>
+    <string name="negotiation_error_network">Action impossible. Vérifiez votre connexion Internet.</string>
 
+
+    <!-- Vérification du véhicule par QR code (VehicleVerification) - Safouane NAIM -->
+    <string name="qr_show">Afficher mon QR code</string>
+    <string name="qr_scan">Vérifier le véhicule (QR code)</string>
+    <string name="qr_verified">Véhicule vérifié</string>
+    <string name="qr_dialog_title">QR code de la course</string>
+    <string name="qr_dialog_message">Le passager doit scanner ce code avant le départ.</string>
+    <string name="qr_prompt">Scannez le QR code affiché par le chauffeur</string>
+    <string name="qr_success">Véhicule vérifié : c\'est bien votre chauffeur</string>
+    <string name="qr_error_wrong">Ce QR code ne correspond pas à votre course. Ne montez pas.</string>
+    <string name="qr_error_camera">Autorisez la caméra pour vérifier le véhicule.</string>
+    <string name="qr_error_save">Vérification non enregistrée. Vérifiez votre connexion Internet.</string>
+    <string name="qr_error_create">Impossible de créer le QR code.</string>
 </resources>

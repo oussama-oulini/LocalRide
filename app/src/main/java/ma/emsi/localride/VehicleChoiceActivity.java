@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : VehicleChoiceActivity.java
- * Description : Choix du type de véhicule, des options et du prix proposé (SeekBar 70 % à 150 %)
+ * Description : Choix du véhicule, des options et du prix (SeekBar 70 % à 150 %), publication dans Firestore
  * Responsable(s) :
  * - Safouane NAIM
  */
@@ -10,6 +10,7 @@ package ma.emsi.localride;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -17,6 +18,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,11 +28,27 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.GeoPoint;
+import com.google.firebase.firestore.Source;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class VehicleChoiceActivity extends AppCompatActivity {
+
+    private static final String TAG = "VehicleChoiceActivity";
 
     // Clés des données reçues de RideRequestActivity (et transmises à DriverOffersActivity)
     public static final String EXTRA_DEPARTURE = Ride.EXTRA_DEPARTURE;
@@ -39,19 +57,6 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     public static final String EXTRA_PASSENGERS = Ride.EXTRA_PASSENGERS;
     public static final String EXTRA_DATE = Ride.EXTRA_DATE;
     public static final String EXTRA_TIME = Ride.EXTRA_TIME;
-    public static final String EXTRA_REFERENCE_PRICE = "referencePrice"; // float
-
-    // Barème des options (MAD)
-    private static final float PRICE_AIR_CONDITIONING = 5f;
-    private static final float PRICE_LUGGAGE = 5f;
-    private static final float PRICE_CHILD_SEAT = 10f;
-    private static final float PRICE_PETS = 10f;
-    /** Supplément par passager au-delà du premier (MAD). */
-    private static final float PRICE_EXTRA_PASSENGER = 3f;
-
-    // SeekBar : progression 0..80 => 70 %..150 % du prix de référence
-    private static final int MIN_PERCENT = 70;
-    private static final int MAX_PERCENT = 150;
 
     private static final String STATE_SELECTED = "state_selected";
     private static final String STATE_PROGRESS = "state_progress";
@@ -63,6 +68,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     private SeekBar sbPrice;
     private TextView tvPercent, tvReferencePrice, tvProposedPrice, tvPriceHint;
     private Button btnPublish;
+    private ProgressBar pbPublish;
 
     private VehicleAdapter adapter;
     private final List<Vehicle> vehicles = new ArrayList<>();
@@ -71,6 +77,11 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     private String departure, destination, date, time;
     private float distanceKm;
     private int passengers;
+    private GeoPoint departurePoint, destinationPoint;
+
+    // Publication
+    private boolean publishing, started;
+    private Intent pendingOffers; // demande publiée pendant que l'écran était en arrière-plan
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -119,6 +130,28 @@ public class VehicleChoiceActivity extends AppCompatActivity {
         if (time == null || time.isEmpty()) time = getString(R.string.vehicle_default_time);
         if (distanceKm <= 0) distanceKm = 4.5f;
         if (passengers < 1) passengers = 1;
+
+        departurePoint = readPoint(intent, Constants.EXTRA_DEPARTURE_LAT, Constants.EXTRA_DEPARTURE_LNG, departure);
+        destinationPoint = readPoint(intent, Constants.EXTRA_DESTINATION_LAT, Constants.EXTRA_DESTINATION_LNG, destination);
+    }
+
+    private static GeoPoint readPoint(Intent intent, String latKey, String lngKey, String place) {
+        if (intent.hasExtra(latKey) && intent.hasExtra(lngKey)) {
+            return new GeoPoint(intent.getDoubleExtra(latKey, 0), intent.getDoubleExtra(lngKey, 0));
+        }
+        return testPoint(place);
+    }
+
+    /** DONNÉES DE TEST (positions approximatives), tant que RideRequestActivity n'envoie pas les coordonnées. */
+    private static GeoPoint testPoint(String place) {
+        switch (place) {
+            case "Jemaa el-Fna": return new GeoPoint(31.6258, -7.9891);
+            case "Gare Marrakech": return new GeoPoint(31.6306, -8.0169);
+            case "Menara Mall": return new GeoPoint(31.6050, -8.0100);
+            case "Marrakech Medina": return new GeoPoint(31.6295, -7.9811);
+            case "Aéroport Marrakech": return new GeoPoint(31.6069, -8.0363);
+            default: return new GeoPoint(31.6340, -8.0100); // Guéliz
+        }
     }
 
     /** Accepte un nombre envoyé en int, float, double ou String (selon l'écran appelant). */
@@ -140,6 +173,7 @@ public class VehicleChoiceActivity extends AppCompatActivity {
     private void initViews() {
         lvVehicles = findViewById(R.id.lvVehicles);
         btnPublish = findViewById(R.id.btnPublish);
+        pbPublish = findViewById(R.id.pbPublish);
 
         // En-tête (résumé du trajet) et pied (options + prix) de la ListView
         LayoutInflater inflater = getLayoutInflater();
@@ -161,8 +195,9 @@ public class VehicleChoiceActivity extends AppCompatActivity {
         tvProposedPrice = footer.findViewById(R.id.tvProposedPrice);
         tvPriceHint = footer.findViewById(R.id.tvPriceHint);
 
-        sbPrice.setMax(MAX_PERCENT - MIN_PERCENT);
-        sbPrice.setProgress(100 - MIN_PERCENT);
+        // Progression 0..80 => 70 %..150 % du prix de référence
+        sbPrice.setMax(PriceCalculator.MAX_PERCENT - PriceCalculator.MIN_PERCENT);
+        sbPrice.setProgress(100 - PriceCalculator.MIN_PERCENT);
     }
 
     /** Les 5 types de véhicule : nom, description, places, icône, prise en charge, prix/km, minimum. */
@@ -234,31 +269,24 @@ public class VehicleChoiceActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Calcul du prix
 
-    private float optionsTotal() {
-        float total = 0f;
-        if (cbAirConditioning.isChecked()) total += PRICE_AIR_CONDITIONING;
-        if (cbLuggage.isChecked()) total += PRICE_LUGGAGE;
-        if (cbChildSeat.isChecked()) total += PRICE_CHILD_SEAT;
-        if (cbPets.isChecked()) total += PRICE_PETS;
+    private int optionsTotal() {
+        int total = 0;
+        if (cbAirConditioning.isChecked()) total += PriceCalculator.AIR_CONDITIONING;
+        if (cbLuggage.isChecked()) total += PriceCalculator.LUGGAGE;
+        if (cbChildSeat.isChecked()) total += PriceCalculator.CHILD_SEAT;
+        if (cbPets.isChecked()) total += PriceCalculator.PETS;
         return total;
     }
 
-    /** Prix de référence = max(minimum, prise en charge + km × prix/km) + passagers + options. */
-    private float computeReferencePrice(Vehicle item) {
-        float trip = Math.max(item.minFare, item.baseFare + distanceKm * item.pricePerKm);
-        float extraPassengers = (passengers - 1) * PRICE_EXTRA_PASSENGER;
-        return Math.round(trip + extraPassengers + optionsTotal());
-    }
-
     private int currentPercent() {
-        return MIN_PERCENT + sbPrice.getProgress();
+        return PriceCalculator.MIN_PERCENT + sbPrice.getProgress();
     }
 
     /** Recalcule tous les prix puis rafraîchit la liste et le résumé (appelé à chaque changement). */
     private void refreshPrices() {
         int percent = currentPercent();
         for (Vehicle item : vehicles) {
-            item.referencePrice = computeReferencePrice(item);
+            item.referencePrice = PriceCalculator.referencePrice(item, distanceKm, passengers, optionsTotal());
         }
         adapter.setPricePercent(percent);
         adapter.notifyDataSetChanged();
@@ -303,39 +331,138 @@ public class VehicleChoiceActivity extends AppCompatActivity {
         return new CheckBox[]{cbAirConditioning, cbLuggage, cbChildSeat, cbPets};
     }
 
-    /** Options cochées séparées par des virgules (chaîne vide si aucune). */
-    private String selectedOptions() {
+    /** Noms des options cochées (liste vide si aucune). */
+    private List<String> selectedOptions() {
         List<String> options = new ArrayList<>();
         for (CheckBox cb : optionCheckBoxes()) {
             if (cb.isChecked()) options.add(cb.getText().toString());
         }
-        return TextUtils.join(", ", options);
+        return options;
     }
 
-    // ------------------------------------------------------------------ Navigation
+    // ------------------------------------------------------------------ Publication dans Firestore
 
-    /** Envoie la demande (trajet, véhicule, options, prix proposé) à DriverOffersActivity. */
+    /** Lit le profil du passager (nom et note), puis crée la demande dans rideRequests. */
     private void publishRequest() {
+        if (publishing) return;
         Vehicle vehicle = getSelectedVehicle();
         if (vehicle == null) {
             Toast.makeText(this, R.string.vehicle_none_available, Toast.LENGTH_SHORT).show();
             return;
         }
-        float proposedPrice = adapter.getProposedPrice(vehicle);
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Toast.makeText(this, R.string.vehicle_error_refused, Toast.LENGTH_LONG).show();
+            return;
+        }
 
-        Intent intent = new Intent(this, DriverOffersActivity.class);
+        // Le choix est figé maintenant : l'utilisateur peut encore toucher l'écran pendant l'envoi
+        float referencePrice = vehicle.referencePrice;
+        List<String> options = selectedOptions();
         Ride ride = new Ride(departure, destination, distanceKm, passengers, date, time,
-                vehicle.name, selectedOptions(), proposedPrice);
+                vehicle.name, TextUtils.join(", ", options), adapter.getProposedPrice(vehicle));
+
+        setPublishing(true);
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        // Source.SERVER échoue sans Internet : sinon Firestore attendrait la connexion et publierait plus tard
+        db.collection("users").document(user.getUid()).get(Source.SERVER)
+                .onSuccessTask(profile -> db.collection("rideRequests")
+                        .add(requestData(user.getUid(), profile, ride, options, referencePrice)))
+                .addOnSuccessListener(document -> openOffers(offersIntent(document.getId(), ride)))
+                .addOnFailureListener(this::showPublishError);
+    }
+
+    /** Champs de rideRequests/{requestId}, selon la section 5 de la fiche de conception. */
+    private Map<String, Object> requestData(String uid, DocumentSnapshot profile, Ride ride,
+                                            List<String> options, float referencePrice) {
+        Map<String, Object> points = new HashMap<>();
+        points.put("depart", departurePoint);
+        points.put("destination", destinationPoint);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("passengerId", uid);
+        data.put("passengerNom", profile.getString("prenom") + " " + profile.getString("nom"));
+        data.put("passengerNote", profile.getDouble("note"));
+        data.put("depart", ride.departure);
+        data.put("destination", ride.destination);
+        data.put("coordonnees", points);
+        data.put("distanceKm", Math.round(ride.distanceKm * 100) / 100.0);
+        data.put("nbPassagers", ride.passengers);
+        data.put("dateHeure", departureTimestamp());
+        data.put("typeVehicule", ride.vehicleType);
+        data.put("options", options);
+        data.put("prixReference", Math.round(referencePrice));
+        data.put("prixPropose", Math.round(ride.proposedPrice));
+        data.put("statut", "ouverte");
+        return data;
+    }
+
+    /** « 27/12/2026 » + « 18:30 » => date Firestore ; maintenant si la date n'est pas fournie. */
+    private Timestamp departureTimestamp() {
+        try {
+            Date parsed = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).parse(date + " " + time);
+            if (parsed != null) return new Timestamp(parsed);
+        } catch (ParseException e) {
+            Log.w(TAG, "Date non fournie : départ immédiat");
+        }
+        return Timestamp.now();
+    }
+
+    private void showPublishError(Exception e) {
+        Log.w(TAG, "Publication impossible", e);
+        if (isDestroyed()) return;
+        setPublishing(false);
+        boolean refused = e instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED;
+        Toast.makeText(this, refused ? R.string.vehicle_error_refused : R.string.vehicle_error_network,
+                Toast.LENGTH_LONG).show();
+    }
+
+    private void setPublishing(boolean isPublishing) {
+        publishing = isPublishing;
+        btnPublish.setVisibility(isPublishing ? View.INVISIBLE : View.VISIBLE);
+        pbPublish.setVisibility(isPublishing ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------------------ Navigation
+
+    private Intent offersIntent(String requestId, Ride ride) {
+        Intent intent = new Intent(this, DriverOffersActivity.class);
+        intent.putExtra(Constants.EXTRA_REQUEST_ID, requestId);
+
+        // PROVISOIRE : la fiche ne prévoit que requestId. DriverOffersActivity lit encore ces données
+        // fictives ; à retirer quand elle lira la demande dans Firestore.
         ride.putExtras(intent);
-        intent.putExtra(EXTRA_REFERENCE_PRICE, vehicle.referencePrice);
-        // Utilisateur connecté (transmis tel quel)
         intent.putExtra(Constants.EXTRA_USERNAME, getIntent().getStringExtra(Constants.EXTRA_USERNAME));
         intent.putExtra(Constants.EXTRA_ROLE, getIntent().getStringExtra(Constants.EXTRA_ROLE));
-        intent.putExtra(Constants.EXTRA_EMAIL, getIntent().getStringExtra(Constants.EXTRA_EMAIL));
+        return intent;
+    }
 
-        Toast.makeText(this, getString(R.string.vehicle_published, formatPrice(proposedPrice)),
-                Toast.LENGTH_SHORT).show();
+    /** Ouvre les offres, ou attend le retour de l'utilisateur si l'application est en arrière-plan. */
+    private void openOffers(Intent intent) {
+        if (isDestroyed()) return;
+        if (!started) {
+            pendingOffers = intent;
+            return;
+        }
+        pendingOffers = null;
+        setPublishing(false);
+        Toast.makeText(this, getString(R.string.vehicle_published,
+                formatPrice(intent.getFloatExtra(Constants.EXTRA_PASSENGER_PRICE, 0f))), Toast.LENGTH_SHORT).show();
         startActivity(intent);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        if (pendingOffers != null) openOffers(pendingOffers);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = false;
     }
 
     /** 45.0 -> "45" ; 4.5 -> "4.5" */

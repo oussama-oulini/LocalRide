@@ -96,6 +96,15 @@
                 style="@style/Widget.LocalRide.Button"
                 android:layout_marginTop="20dp"
                 android:text="@string/login_button" />
+
+            <!-- Visible pendant les appels à Firebase -->
+            <ProgressBar
+                android:id="@+id/pbLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Lien vers l'inscription -->
@@ -112,18 +121,5 @@
             style="@style/Widget.LocalRide.Button.Outline"
             android:layout_marginTop="8dp"
             android:text="@string/login_create_account" />
-
-        <!-- Comptes de démonstration (données simulées) -->
-        <TextView
-            style="@style/TextAppearance.LocalRide.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/shape_role_chip"
-            android:gravity="center"
-            android:padding="12dp"
-            android:text="@string/login_demo_accounts"
-            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
