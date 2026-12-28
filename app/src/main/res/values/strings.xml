@@ -141,6 +141,9 @@
     <string name="offers_cancelled">Demande annulée</string>
     <string name="offers_price">Offre : %1$s MAD</string>
     <string name="offers_empty">Aucune offre n’est disponible pour le moment.</string>
+    <string name="offers_loading">Chargement des offres…</string>
+    <string name="offers_error_load">Impossible de lire cette demande.</string>
+    <string name="offers_error_closed">Cette demande n’est plus ouverte.</string>
 
     <!-- Choix du véhicule (VehicleChoiceActivity) - Safouane NAIM -->
     <string name="vehicle_title">Choix du véhicule</string>

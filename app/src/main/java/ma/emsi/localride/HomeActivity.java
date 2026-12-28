@@ -21,6 +21,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 public class HomeActivity extends AppCompatActivity {
 
     private String username;
@@ -96,6 +98,7 @@ public class HomeActivity extends AppCompatActivity {
                     .setTitle(R.string.logout_title)
                     .setMessage(R.string.home_logout_confirm)
                     .setPositiveButton(R.string.home_menu_logout, (dialog, which) -> {
+                        FirebaseAuth.getInstance().signOut();
                         Intent intent = new Intent(this, LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
