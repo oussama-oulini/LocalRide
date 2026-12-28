@@ -48,12 +48,12 @@
     <string name="requests_title">Demandes des passagers</string>
     <string name="requests_list_section">Demandes publiées</string>
     <string name="requests_empty">Aucune demande pour le moment</string>
+    <string name="requests_loading">Chargement des demandes…</string>
+    <string name="requests_error">Demandes indisponibles. Vérifiez votre connexion et votre compte.</string>
     <string name="requests_item_line">%1$s · %2$s · ★ %3$.1f</string>
     <string name="requests_offered_badge">Offre envoyée</string>
     <string name="requests_accepted_title">Demande acceptée</string>
     <string name="requests_accepted_info">%1$s · Votre offre : %2$s</string>
     <string name="requests_start">Démarrer la course</string>
-    <string name="requests_option_ac">Climatisation</string>
-    <string name="requests_option_luggage">Bagages</string>
 
 </resources>
