@@ -1,7 +1,7 @@
 /*
  * Projet : LocalRide
  * Fichier : DriverRequestsActivity.java
- * Description : Liste des demandes publiées par les passagers, envoi d'offre et démarrage de la course (simulé)
+ * Description : Demandes ouvertes des passagers en temps réel (Firestore), envoi d'offre et démarrage de la course acceptée
  * Responsable(s) :
  * - Youness BOUSWIR
  */
@@ -9,6 +9,8 @@ package ma.emsi.localride;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -20,21 +22,32 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.QuerySnapshot;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 public class DriverRequestsActivity extends AppCompatActivity {
 
-    private static final String STATE_SELECTED = "state_selected";
-    private static final String STATE_ACCEPTED = "state_accepted";
-    private static final String STATE_OFFERED = "state_offered";
-    private static final String STATE_OFFER_PRICES = "state_offer_prices";
-    private static final int NONE = -1;
+    private static final String TAG = "DriverRequestsActivity";
 
     private ListView lvRequests;
     private TextView tvEmpty, tvAcceptedInfo;
@@ -44,8 +57,12 @@ public class DriverRequestsActivity extends AppCompatActivity {
     private final List<RequestItem> requests = new ArrayList<>();
     private ArrayAdapter<RequestItem> adapter;
     private String username, role;
-    private int selected = NONE;   // demande dont le détail est ouvert
-    private int accepted = NONE;   // demande acceptée (simulé) prête à démarrer
+
+    // Firestore
+    private ListenerRegistration requestsListener, ridesListener;
+    private final Map<String, ListenerRegistration> offerListeners = new HashMap<>(); // clé : requestId
+    private final Set<String> offeredIds = new HashSet<>(); // demandes où mon offre attend une réponse
+    private DocumentSnapshot acceptedRide; // course à démarrer, null s'il n'y en a pas
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,20 +72,25 @@ public class DriverRequestsActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        Intent intent = getIntent();
+        readIntent(getIntent());
+        initViews();
+        initAdapter();
+        initListeners();
+    }
+
+    private void readIntent(Intent intent) {
         username = intent.getStringExtra(Constants.EXTRA_USERNAME);
         role = intent.getStringExtra(Constants.EXTRA_ROLE);
         if (username == null || username.isEmpty()) username = getString(R.string.default_username);
         if (role == null) role = Constants.ROLE_CHAUFFEUR;
+    }
 
-        initViews();
-        loadRequests();
-        if (savedInstanceState != null) restoreState(savedInstanceState);
-
-        initAdapter();
-        initListeners();
-        handleOfferFromIntent(getIntent());
-        updateAcceptedCard();
+    /** ProfileActivity et LiveTrackingActivity reviennent ici avec FLAG_ACTIVITY_SINGLE_TOP. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.hasExtra(Constants.EXTRA_USERNAME)) readIntent(intent);
     }
 
     private void initViews() {
@@ -77,19 +99,6 @@ public class DriverRequestsActivity extends AppCompatActivity {
         cardAccepted = findViewById(R.id.cardAccepted);
         tvAcceptedInfo = findViewById(R.id.tvAcceptedInfo);
         btnStart = findViewById(R.id.btnStart);
-    }
-
-    /** Demandes fictives publiées par des passagers de Marrakech. */
-    private void loadRequests() {
-        String[] vehicles = getResources().getStringArray(R.array.vehicle_types);
-        String none = getString(R.string.offer_none_options);
-        String ac = getString(R.string.requests_option_ac);
-        String luggage = getString(R.string.requests_option_luggage);
-
-        requests.add(new RequestItem("Guéliz → Jemaa el-Fna", "Jemaa el-Fna", vehicles[1], none, 40f, 4.6f, "Yassine", 4.1f));
-        requests.add(new RequestItem("Hivernage → Palmeraie", "Palmeraie", vehicles[2], ac, 85f, 4.9f, "Salma", 14.5f));
-        requests.add(new RequestItem("Gare Marrakech → Majorelle", "Majorelle", vehicles[3], luggage, 60f, 4.2f, "Hamza", 6.8f));
-        requests.add(new RequestItem("Menara → Medina", "Medina", vehicles[0], none, 25f, 4.7f, "Karim", 3.2f));
     }
 
     private void initAdapter() {
@@ -104,7 +113,6 @@ public class DriverRequestsActivity extends AppCompatActivity {
             }
         };
         lvRequests.setAdapter(adapter);
-        tvEmpty.setVisibility(requests.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void bindRow(View row, RequestItem item) {
@@ -112,20 +120,161 @@ public class DriverRequestsActivity extends AppCompatActivity {
         String detail = getString(R.string.requests_item_line,
                 item.vehicleType, priceText(item.passengerPrice), item.passengerRating);
         ((TextView) row.findViewById(R.id.tvRequestDetail)).setText(detail);
-        row.findViewById(R.id.tvRequestBadge).setVisibility(item.offered ? View.VISIBLE : View.GONE);
+        row.findViewById(R.id.tvRequestBadge)
+                .setVisibility(offeredIds.contains(item.requestId) ? View.VISIBLE : View.GONE);
     }
 
     private void initListeners() {
-        lvRequests.setOnItemClickListener((parent, view, position, id) -> openOffer(position));
+        lvRequests.setOnItemClickListener((parent, view, position, id) -> openOffer(requests.get(position)));
         btnStart.setOnClickListener(v -> startRide());
     }
 
-    /** Ouvre le détail de la demande pour envoyer une offre (CounterOfferActivity). */
-    private void openOffer(int position) {
-        selected = position;
-        RequestItem item = requests.get(position);
+    // ------------------------------------------------------------------ Lecture en temps réel
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) { // sans session, les règles Firestore refusent la lecture
+            showEmptyMessage(R.string.requests_error);
+            return;
+        }
+        String uid = user.getUid();
+        if (requests.isEmpty()) showEmptyMessage(R.string.requests_loading);
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        requestsListener = db.collection("rideRequests").whereEqualTo("statut", "ouverte")
+                .addSnapshotListener((snapshot, error) -> onRequestsChanged(uid, snapshot, error));
+        ridesListener = db.collection("rides").whereEqualTo("driverId", uid).whereEqualTo("statut", "acceptee")
+                .addSnapshotListener(this::onRidesChanged);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        removeFirestoreListeners();
+    }
+
+    private void removeFirestoreListeners() {
+        if (requestsListener != null) requestsListener.remove();
+        if (ridesListener != null) ridesListener.remove();
+        for (ListenerRegistration listener : offerListeners.values()) listener.remove();
+        requestsListener = null;
+        ridesListener = null;
+        offerListeners.clear();
+    }
+
+    private void onRequestsChanged(String uid, QuerySnapshot snapshot, FirebaseFirestoreException error) {
+        if (error != null || snapshot == null) {
+            Log.w(TAG, "Demandes illisibles", error);
+            requests.clear();
+            adapter.notifyDataSetChanged();
+            showEmptyMessage(R.string.requests_error);
+            return;
+        }
+        requests.clear();
+        for (DocumentSnapshot document : snapshot.getDocuments()) requests.add(toItem(document));
+        // Tri ici : avec le filtre sur le statut, orderBy demanderait un index composite
+        Collections.sort(requests, (a, b) -> a.departureTime.compareTo(b.departureTime));
+
+        updateOfferListeners(uid);
+        adapter.notifyDataSetChanged();
+        if (!requests.isEmpty()) {
+            tvEmpty.setVisibility(View.GONE);
+        } else { // une liste vide venant du cache signifie que l'appareil est hors ligne
+            showEmptyMessage(snapshot.getMetadata().isFromCache() ? R.string.requests_error : R.string.requests_empty);
+        }
+    }
+
+    /** Un écouteur par demande affichée : les règles n'autorisent que la lecture de sa propre offre. */
+    private void updateOfferListeners(String uid) {
+        Set<String> openIds = new HashSet<>();
+        for (RequestItem item : requests) openIds.add(item.requestId);
+
+        for (String requestId : new ArrayList<>(offerListeners.keySet())) {
+            if (!openIds.contains(requestId)) offerListeners.remove(requestId).remove();
+        }
+        offeredIds.retainAll(openIds);
+
+        for (String requestId : openIds) {
+            if (offerListeners.containsKey(requestId)) continue;
+            offerListeners.put(requestId, FirebaseFirestore.getInstance()
+                    .collection("rideRequests").document(requestId).collection("offers").document(uid)
+                    .addSnapshotListener((offer, error) -> onOfferChanged(requestId, offer, error)));
+        }
+    }
+
+    private void onOfferChanged(String requestId, DocumentSnapshot offer, FirebaseFirestoreException error) {
+        if (error != null || offer == null) {
+            Log.w(TAG, "Offre illisible", error);
+            return;
+        }
+        // Offre absente ou refusée : pas de badge, le chauffeur peut (re)proposer un prix
+        boolean changed = "envoyee".equals(offer.getString("statut"))
+                ? offeredIds.add(requestId) : offeredIds.remove(requestId);
+        if (changed) adapter.notifyDataSetChanged();
+    }
+
+    /** Une course existe dès qu'un passager accepte mon offre (OfferDecision). */
+    private void onRidesChanged(QuerySnapshot snapshot, FirebaseFirestoreException error) {
+        if (error != null || snapshot == null) {
+            Log.w(TAG, "Courses illisibles", error);
+            return;
+        }
+        acceptedRide = null;
+        for (DocumentSnapshot ride : snapshot.getDocuments()) { // la plus proche dans le temps d'abord
+            if (acceptedRide == null || departureTime(ride).compareTo(departureTime(acceptedRide)) < 0) {
+                acceptedRide = ride;
+            }
+        }
+        updateAcceptedCard();
+    }
+
+    private RequestItem toItem(DocumentSnapshot request) {
+        String options = null;
+        if (request.get("options") instanceof List) {
+            options = TextUtils.join(", ", (List<?>) request.get("options"));
+        }
+        if (options == null || options.isEmpty()) options = getString(R.string.offer_none_options);
+        return new RequestItem(request.getId(),
+                getString(R.string.vehicle_route_format, request.getString("depart"), request.getString("destination")),
+                request.getString("typeVehicule"), options,
+                number(request, "prixPropose"), number(request, "passengerNote"), departureTime(request));
+    }
+
+    private static float number(DocumentSnapshot document, String field) {
+        Double value = document.getDouble(field);
+        return value == null ? 0f : value.floatValue();
+    }
+
+    private static Timestamp departureTime(DocumentSnapshot document) {
+        Timestamp time = document.getTimestamp("dateHeure");
+        return time == null ? new Timestamp(0, 0) : time;
+    }
+
+    // ------------------------------------------------------------------ Affichage
+
+    private void showEmptyMessage(@StringRes int message) {
+        tvEmpty.setText(message);
+        tvEmpty.setVisibility(View.VISIBLE);
+    }
+
+    private void updateAcceptedCard() {
+        cardAccepted.setVisibility(acceptedRide != null ? View.VISIBLE : View.GONE);
+        if (acceptedRide != null) {
+            String route = getString(R.string.vehicle_route_format,
+                    acceptedRide.getString("trajet.depart"), acceptedRide.getString("trajet.destination"));
+            tvAcceptedInfo.setText(getString(R.string.requests_accepted_info,
+                    route, priceText(number(acceptedRide, "prixFinal"))));
+        }
+    }
+
+    // ------------------------------------------------------------------ Navigation
+
+    /** Ouvre le détail de la demande pour envoyer une offre (CounterOfferActivity). */
+    private void openOffer(RequestItem item) {
         Intent intent = new Intent(this, CounterOfferActivity.class);
+        intent.putExtra(Constants.EXTRA_REQUEST_ID, item.requestId);
         intent.putExtra(Constants.EXTRA_ROUTE, item.route);
         intent.putExtra(Constants.EXTRA_VEHICLE_TYPE, item.vehicleType);
         intent.putExtra(Constants.EXTRA_OPTIONS, item.options);
@@ -134,49 +283,19 @@ public class DriverRequestsActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        handleOfferFromIntent(intent);
-    }
-
-    /** Reçoit le prix de l'offre envoyée ; l'offre est considérée comme acceptée (simulé). */
-    private void handleOfferFromIntent(Intent intent) {
-        if (!intent.hasExtra(Constants.EXTRA_OFFER_PRICE)) return;
-        float price = intent.getFloatExtra(Constants.EXTRA_OFFER_PRICE, 0f);
-        intent.removeExtra(Constants.EXTRA_OFFER_PRICE);
-        if (selected == NONE) return;
-
-        RequestItem item = requests.get(selected);
-        item.offered = true;
-        item.offerPrice = price;
-        accepted = selected;
-        adapter.notifyDataSetChanged();
-        updateAcceptedCard();
-    }
-
-    private void updateAcceptedCard() {
-        boolean hasAccepted = accepted != NONE;
-        cardAccepted.setVisibility(hasAccepted ? View.VISIBLE : View.GONE);
-        if (hasAccepted) {
-            RequestItem item = requests.get(accepted);
-            tvAcceptedInfo.setText(getString(R.string.requests_accepted_info, item.route, priceText(item.offerPrice)));
-        }
-    }
-
-    /** Démarre la course (simulée) avec la demande acceptée. */
+    /** Ouvre le suivi de la course créée quand le passager a accepté l'offre. */
     private void startRide() {
-        if (accepted == NONE) return;
-        RequestItem item = requests.get(accepted);
+        if (acceptedRide == null) return;
 
         Intent intent = new Intent(this, LiveTrackingActivity.class);
+        intent.putExtra(Constants.EXTRA_RIDE_ID, acceptedRide.getId());
         intent.putExtra(Constants.EXTRA_USERNAME, username);
         intent.putExtra(Constants.EXTRA_ROLE, role);
-        intent.putExtra(LiveTrackingActivity.EXTRA_OTHER_NAME, item.passengerName);
-        intent.putExtra(LiveTrackingActivity.EXTRA_DESTINATION, item.destination);
-        intent.putExtra(LiveTrackingActivity.EXTRA_FINAL_PRICE, item.offerPrice);
-        intent.putExtra(LiveTrackingActivity.EXTRA_DISTANCE_KM, item.distanceKm);
+        // Affichés en attendant la première lecture de la course
+        intent.putExtra(LiveTrackingActivity.EXTRA_OTHER_NAME, acceptedRide.getString("passengerNom"));
+        intent.putExtra(LiveTrackingActivity.EXTRA_DESTINATION, acceptedRide.getString("trajet.destination"));
+        intent.putExtra(LiveTrackingActivity.EXTRA_FINAL_PRICE, number(acceptedRide, "prixFinal"));
+        intent.putExtra(LiveTrackingActivity.EXTRA_DISTANCE_KM, number(acceptedRide, "trajet.distanceKm"));
         startActivity(intent);
     }
 
@@ -208,45 +327,17 @@ public class DriverRequestsActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.logout_title)
                 .setMessage(R.string.logout_message)
-                .setPositiveButton(R.string.menu_logout, (dialog, which) -> {
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                })
+                .setPositiveButton(R.string.menu_logout, (dialog, which) -> logout())
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
-    // ------------------------------------------------------------------ Rotation de l'écran
-
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(STATE_SELECTED, selected);
-        outState.putInt(STATE_ACCEPTED, accepted);
-
-        boolean[] offered = new boolean[requests.size()];
-        float[] prices = new float[requests.size()];
-        for (int i = 0; i < requests.size(); i++) {
-            offered[i] = requests.get(i).offered;
-            prices[i] = requests.get(i).offerPrice;
-        }
-        outState.putBooleanArray(STATE_OFFERED, offered);
-        outState.putFloatArray(STATE_OFFER_PRICES, prices);
-    }
-
-    private void restoreState(@NonNull Bundle state) {
-        selected = state.getInt(STATE_SELECTED, NONE);
-        accepted = state.getInt(STATE_ACCEPTED, NONE);
-
-        boolean[] offered = state.getBooleanArray(STATE_OFFERED);
-        float[] prices = state.getFloatArray(STATE_OFFER_PRICES);
-        if (offered != null && prices != null && offered.length == requests.size()) {
-            for (int i = 0; i < requests.size(); i++) {
-                requests.get(i).offered = offered[i];
-                requests.get(i).offerPrice = prices[i];
-            }
-        }
+    private void logout() {
+        removeFirestoreListeners(); // avant signOut : sinon ils échouent faute d'autorisation
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 
     private String priceText(float price) {
@@ -261,29 +352,25 @@ public class DriverRequestsActivity extends AppCompatActivity {
         return String.format(Locale.US, "%.1f", price);
     }
 
-    /** Une demande publiée par un passager (classe interne, indépendante du Ride.java de l'équipe). */
+    /** Une demande ouverte de rideRequests/{requestId}. */
     private static class RequestItem {
+        final String requestId;
         final String route;
-        final String destination;
         final String vehicleType;
         final String options;
         final float passengerPrice;
         final float passengerRating;
-        final String passengerName;
-        final float distanceKm;
-        boolean offered;
-        float offerPrice;
+        final Timestamp departureTime;
 
-        RequestItem(String route, String destination, String vehicleType, String options,
-                    float passengerPrice, float passengerRating, String passengerName, float distanceKm) {
+        RequestItem(String requestId, String route, String vehicleType, String options,
+                    float passengerPrice, float passengerRating, Timestamp departureTime) {
+            this.requestId = requestId;
             this.route = route;
-            this.destination = destination;
             this.vehicleType = vehicleType;
             this.options = options;
             this.passengerPrice = passengerPrice;
             this.passengerRating = passengerRating;
-            this.passengerName = passengerName;
-            this.distanceKm = distanceKm;
+            this.departureTime = departureTime;
         }
     }
 }

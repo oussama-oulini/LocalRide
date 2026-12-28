@@ -10,7 +10,17 @@
 
     <!-- Suivi GPS (LiveTrackingActivity) -->
     <string name="tracking_title">Suivi de la course</string>
-    <string name="tracking_map_hint">Carte simulée · Marrakech</string>
+    <string name="map_attribution">© OpenStreetMap</string>
+    <string name="map_start">Départ</string>
+    <string name="map_destination">Destination</string>
+    <string name="map_driver">Chauffeur</string>
+    <string name="map_hint_simulated">Position simulée</string>
+    <string name="map_hint_gps">Position GPS réelle</string>
+    <string name="map_hint_searching">Recherche du signal GPS…</string>
+    <string name="map_hint_unavailable">GPS indisponible : position simulée</string>
+    <string name="map_hint_no_position">GPS indisponible</string>
+    <string name="map_hint_driver">Position du chauffeur</string>
+    <string name="map_hint_waiting">En attente de la position du chauffeur</string>
     <string name="tracking_status_on_way">Chauffeur en route</string>
     <string name="tracking_status_nearby">Chauffeur à proximité</string>
     <string name="tracking_status_arrived">Chauffeur arrivé</string>
@@ -23,10 +33,16 @@
     <string name="tracking_btn_end">Terminer la course</string>
     <string name="tracking_btn_cancel">Annuler la course</string>
     <string name="tracking_nearby_sent">Passager prévenu : vous êtes proche</string>
+    <string name="tracking_nearby_received">Votre chauffeur est proche</string>
     <string name="tracking_arrived">Vous êtes arrivé à destination</string>
     <string name="tracking_cancel_title">Annuler la course ?</string>
     <string name="tracking_cancel_message">Votre note passera de %1$.1f à %2$.1f (-0,2 étoile).</string>
+    <string name="tracking_cancel_message_unknown">Votre note baissera de 0,2 étoile.</string>
     <string name="tracking_cancel_confirm">Oui, annuler</string>
+    <string name="tracking_cancelled">La course a été annulée</string>
+    <string name="tracking_error_load">Course indisponible. Vérifiez votre connexion Internet.</string>
+    <string name="tracking_error_closed">Cette course est déjà fermée.</string>
+    <string name="tracking_error_save">Enregistrement impossible. Vérifiez votre connexion Internet.</string>
     <string name="tracking_end_title">Fin de course</string>
     <string name="tracking_end_message">Notez %1$s</string>
 
@@ -48,12 +64,12 @@
     <string name="requests_title">Demandes des passagers</string>
     <string name="requests_list_section">Demandes publiées</string>
     <string name="requests_empty">Aucune demande pour le moment</string>
+    <string name="requests_loading">Chargement des demandes…</string>
+    <string name="requests_error">Demandes indisponibles. Vérifiez votre connexion et votre compte.</string>
     <string name="requests_item_line">%1$s · %2$s · ★ %3$.1f</string>
     <string name="requests_offered_badge">Offre envoyée</string>
     <string name="requests_accepted_title">Demande acceptée</string>
     <string name="requests_accepted_info">%1$s · Votre offre : %2$s</string>
     <string name="requests_start">Démarrer la course</string>
-    <string name="requests_option_ac">Climatisation</string>
-    <string name="requests_option_luggage">Bagages</string>
 
 </resources>

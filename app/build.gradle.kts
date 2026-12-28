@@ -52,6 +52,8 @@ dependencies {
     implementation(libs.firebase.firestore)
     // QR code de vérification du véhicule
     implementation(libs.zxing.android.embedded)
+    // Carte OpenStreetMap du suivi : gratuite, sans clé API
+    implementation(libs.osmdroid.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

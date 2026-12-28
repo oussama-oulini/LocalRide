@@ -2,7 +2,7 @@
 <!--
  Projet : LocalRide
  Fichier : activity_live_tracking.xml
- Description : Interface graphique du suivi GPS simulé, de l'alerte « Je suis proche » et de la fin de course
+ Description : Interface graphique du suivi de la course sur une carte, de l'alerte « Je suis proche » et de la fin de course
  Responsable(s) :
  - Youness BOUSWIR
 -->
@@ -29,31 +29,42 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Carte simulée de Marrakech -->
+            <!-- Carte OpenStreetMap ; la mention de la source est obligatoire -->
             <FrameLayout
                 android:id="@+id/flMap"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="260dp"
                 android:background="@drawable/shape_card">
 
+                <ma.emsi.localride.RideMapView
+                    android:id="@+id/rideMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="1dp" />
+
                 <TextView
+                    android:id="@+id/tvMapHint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|start"
                     android:layout_margin="12dp"
-                    android:text="@string/tracking_map_hint"
+                    android:background="@drawable/shape_role_chip"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
                     android:textColor="@color/primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/ivCarMarker"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="16dp"
-                    android:contentDescription="@string/tracking_status_on_way"
-                    android:src="@drawable/ic_logo" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="4dp"
+                    android:text="@string/map_attribution"
+                    android:textColor="@android:color/black"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/tvDestinationPin"
@@ -137,9 +148,15 @@
 
             <!-- Actions -->
             <Button
+                android:id="@+id/btnVerifyVehicle"
+                style="@style/Widget.LocalRide.Button.Outline"
+                android:layout_marginTop="20dp"
+                android:text="@string/qr_scan" />
+
+            <Button
                 android:id="@+id/btnNearby"
                 style="@style/Widget.LocalRide.Button"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/tracking_btn_nearby"
                 android:visibility="gone" />
 
