@@ -1,128 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
- Projet : LocalRide
- Fichier : activity_home.xml
- Description : Tableau de bord du passager
- Responsable(s) :
- - Oussama OULINI
--->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_layout_home"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    tools:context=".HomeActivity">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.LocalRide.Toolbar"
-        app:title="@string/app_name">
-
-        <ImageButton
-            android:id="@+id/btnMore"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/home_menu_title"
-            android:src="@drawable/ic_more_vert" />
-    </androidx.appcompat.widget.Toolbar>
-
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/home_root"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarHome"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/orange_primary"
+            app:navigationIcon="@android:drawable/ic_menu_sort_by_size"
+            app:navigationIconTint="@color/white"
+            app:title="🚗 LocalRide"
+            app:titleTextColor="@color/white" />
+
+        <!-- Top Destination & Request Ride Panel -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/white"
+            android:elevation="6dp"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
             <TextView
-                android:id="@+id/tvGreeting"
-                style="@style/TextAppearance.LocalRide.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/home_greeting" />
+                android:layout_marginBottom="8dp"
+                android:text="Where are you going?"
+                android:textColor="@color/text_dark"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Search destination..."
+                app:endIconMode="clear_text">
+
+                <AutoCompleteTextView
+                    android:id="@+id/actvDestination"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:completionThreshold="2"
+                    android:inputType="text"
+                    android:padding="12dp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                style="@style/TextAppearance.LocalRide.Body"
+                android:id="@+id/tvDistanceInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/home_destination_prompt" />
+                android:layout_marginTop="8dp"
+                android:textColor="@color/orange_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRequestRide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:paddingVertical="10dp"
+                android:text="Request Ride" />
+        </LinearLayout>
+
+        <!-- Real OpenStreetMap (OSMDroid) -->
+        <org.osmdroid.views.MapView
+            android:id="@+id/mapHome"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/navViewHome"
+        android:layout_width="280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/bg_warm">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <include layout="@layout/nav_header" />
 
             <LinearLayout
-                style="@style/Widget.LocalRide.Card"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
                 android:padding="16dp">
 
-                <ImageView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:background="@drawable/shape_avatar"
-                    android:contentDescription="@string/home_profile"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_person" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/navCardHome"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="3dp">
 
                     <TextView
-                        android:id="@+id/tvRole"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/role_passager"
-                        android:textColor="@color/text_primary"
+                        android:padding="16dp"
+                        android:text="📍  Map &amp; Rides"
+                        android:textColor="@color/text_dark"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/navCardHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="3dp">
 
                     <TextView
-                        style="@style/TextAppearance.LocalRide.Body"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/home_location" />
-                </LinearLayout>
+                        android:padding="16dp"
+                        android:text="🕒  Ride History"
+                        android:textColor="@color/text_dark"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/navCardProfile"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/home_rating"
-                    android:textColor="@color/accent"
-                    android:textStyle="bold" />
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="3dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp"
+                        android:text="👤  Profile"
+                        android:textColor="@color/text_dark"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/navBtnSignOut"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="12dp"
+                    android:text="Sign Out"
+                    app:backgroundTint="@color/orange_primary"
+                    app:cornerRadius="12dp" />
             </LinearLayout>
-
-            <TextView
-                style="@style/TextAppearance.LocalRide.Section"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/home_actions" />
-
-            <Button
-                android:id="@+id/btnCommandRide"
-                style="@style/Widget.LocalRide.Button"
-                android:layout_marginTop="12dp"
-                android:text="@string/home_ride_request" />
-
-            <Button
-                android:id="@+id/btnRideHistory"
-                style="@style/Widget.LocalRide.Button.Outline"
-                android:layout_marginTop="12dp"
-                android:text="@string/home_ride_history" />
-
-            <Button
-                android:id="@+id/btnProfile"
-                style="@style/Widget.LocalRide.Button.Outline"
-                android:layout_marginTop="12dp"
-                android:text="@string/home_profile" />
         </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+    </com.google.android.material.navigation.NavigationView>
+
+</androidx.drawerlayout.widget.DrawerLayout>

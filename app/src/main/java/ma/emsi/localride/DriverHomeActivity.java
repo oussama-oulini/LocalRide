@@ -53,24 +53,20 @@ public class DriverHomeActivity extends AppCompatActivity {
         });
 
         DrawerLayout drawerLayout = findViewById(R.id.drawer_layout_driver);
-        NavigationView navView = findViewById(R.id.navViewDriver);
         findViewById(R.id.btnDriverMenu).setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
-        navView.setNavigationItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_logout) {
-                FirebaseAuth.getInstance().signOut();
-                startActivity(new Intent(DriverHomeActivity.this, MainActivity.class));
-                finish();
-            } else if (id == R.id.nav_history) {
-                Toast.makeText(this, "Driver Ride History coming soon", Toast.LENGTH_SHORT).show();
-            } else if (id == R.id.nav_profile) {
-                String email = FirebaseAuth.getInstance().getCurrentUser() != null
-                        ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
-                        : "Driver";
-                Toast.makeText(this, "Signed in as " + email, Toast.LENGTH_SHORT).show();
-            }
+        findViewById(R.id.navDriverCardHome).setOnClickListener(v -> drawerLayout.closeDrawers());
+        findViewById(R.id.navDriverCardHistory).setOnClickListener(v -> {
             drawerLayout.closeDrawers();
-            return true;
+            startActivity(new Intent(DriverHomeActivity.this, RideHistoryActivity.class));
+        });
+        findViewById(R.id.navDriverCardProfile).setOnClickListener(v -> {
+            drawerLayout.closeDrawers();
+            startActivity(new Intent(DriverHomeActivity.this, ProfileActivity.class));
+        });
+        findViewById(R.id.navDriverBtnSignOut).setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            startActivity(new Intent(DriverHomeActivity.this, MainActivity.class));
+            finish();
         });
 
         mapDriverHome = findViewById(R.id.mapDriverHome);
@@ -97,7 +93,35 @@ public class DriverHomeActivity extends AppCompatActivity {
             tvRequestsHeader.setText(isChecked ? "Nearby Ride Requests" : "You are Offline");
         });
 
+        View svRequests = findViewById(R.id.svRequests);
+        TextView tvToggleRequests = findViewById(R.id.tvToggleRequests);
+        final boolean[] isExpanded = {false};
+        findViewById(R.id.llRequestsHeader).setOnClickListener(v -> {
+            isExpanded[0] = !isExpanded[0];
+            android.view.ViewGroup.LayoutParams lp = svRequests.getLayoutParams();
+            float density = getResources().getDisplayMetrics().density;
+            lp.height = (int) ((isExpanded[0] ? 360 : 180) * density);
+            svRequests.setLayoutParams(lp);
+            tvToggleRequests.setText(isExpanded[0] ? "▼ Collapse" : "▲ Expand");
+        });
+
         FirebaseFirestore db = FirebaseFirestore.getInstance();
+        String uid = FirebaseAuth.getInstance().getCurrentUser() != null
+                ? FirebaseAuth.getInstance().getCurrentUser().getUid()
+                : "";
+
+        if (!uid.isEmpty()) {
+            db.collection("users").document(uid).get().addOnSuccessListener(userDoc -> {
+                String driverVehicle = userDoc.getString("vehicleType");
+                String driverCity = userDoc.getString("city");
+                listenForRides(db, driverVehicle, driverCity);
+            }).addOnFailureListener(e -> listenForRides(db, null, null));
+        } else {
+            listenForRides(db, null, null);
+        }
+    }
+
+    private void listenForRides(FirebaseFirestore db, String driverVehicle, String driverCity) {
         ridesListener = db.collection("rides")
                 .whereEqualTo("status", "SEARCHING")
                 .addSnapshotListener((snapshots, error) -> {
@@ -110,6 +134,20 @@ public class DriverHomeActivity extends AppCompatActivity {
                         String vehicle = doc.getString("vehicle");
                         Double dist = doc.getDouble("distanceKm");
                         Long priceLong = doc.getLong("price");
+
+                        String effectiveDriverVehicle = (driverVehicle != null && !driverVehicle.isEmpty()) ? driverVehicle : "Car";
+                        boolean isMotoRide = vehicle != null && vehicle.toLowerCase().contains("moto");
+                        if ("Moto".equalsIgnoreCase(effectiveDriverVehicle) && !isMotoRide) continue;
+                        if (!"Moto".equalsIgnoreCase(effectiveDriverVehicle) && isMotoRide) continue;
+                        if (driverCity != null && !driverCity.isEmpty()) {
+                            String p = pickup != null ? pickup.toLowerCase() : "";
+                            String d = destination != null ? destination.toLowerCase() : "";
+                            String c = driverCity.toLowerCase();
+                            if (!p.contains(c) && !d.contains(c) && !p.contains("current") && !p.matches(".*\\d+\\.\\d+.*")) {
+                                continue;
+                            }
+                        }
+
                         addRideRequest(
                                 rideId,
                                 "Passenger",

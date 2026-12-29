@@ -1,45 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
- Projet : LocalRide
- Fichier : colors.xml
- Description : Palette de couleurs de l’application
- Responsable(s) :
- - Nouamane KHARAS
--->
 <resources>
-<<<<<<< Updated upstream
-   <!-- Couleurs principales -->
-    <color name="primary">#1F6F78</color>
-    <color name="primary_dark">#14525A</color>
-    <color name="primary_light">#E3F1F2</color>
-    <color name="accent">#F5A623</color>
-
-    <!-- Fonds et surfaces -->
-    <color name="background">#F5F8F9</color>
-    <color name="surface">#FFFFFF</color>
-
-    <!-- Textes -->
-    <color name="text_primary">#1A2B2E</color>
-    <color name="text_secondary">#5F7377</color>
-    <color name="text_hint">#98A9AC</color>
-
-    <!-- Bordures et états -->
-    <color name="border">#D0DBDD</color>
-    <color name="disabled_bg">#EEF2F3</color>
-    <color name="disabled_text">#A7B4B6</color>
-    <color name="error">#D93025</color>
-    <color name="success">#2E8B57</color>
-
-    <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
-</resources>
-=======
     <color name="orange_primary">#FF6B00</color>
     <color name="orange_dark">#E65100</color>
     <color name="orange_light">#FFE0B2</color>
     <color name="teal_accent">#00BFA5</color>
+    <color name="accent">#00BFA5</color>
     <color name="bg_warm">#FFF9F5</color>
     <color name="text_dark">#1F2937</color>
     <color name="white">#FFFFFF</color>
+    <color name="primary">#FF6B00</color>
+    <color name="primary_dark">#E65100</color>
+    <color name="primary_light">#FFE0B2</color>
+    <color name="border">#E5E7EB</color>
+    <color name="disabled_bg">#F3F4F6</color>
+    <color name="success">#10B981</color>
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="error">#EF4444</color>
 </resources>
->>>>>>> Stashed changes

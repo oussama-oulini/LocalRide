@@ -70,7 +70,7 @@ public class DriverNavigationActivity extends AppCompatActivity {
 
         Polyline line = new Polyline();
         line.setPoints(Arrays.asList(driverPoint, pickupPoint));
-        line.getOutlinePaint().setColor(Color.parseColor("#1E3A5F"));
+        line.getOutlinePaint().setColor(Color.parseColor("#1E88E5"));
         line.getOutlinePaint().setStrokeWidth(8f);
         mapDriverNav.getOverlays().add(line);
 
@@ -92,12 +92,27 @@ public class DriverNavigationActivity extends AppCompatActivity {
                 ivQr.setImageBitmap(qrBitmap);
                 ivQr.setPadding(32, 32, 32, 32);
 
-                new AlertDialog.Builder(this)
+                AlertDialog qrDialog = new AlertDialog.Builder(this)
                         .setTitle("Driver Verification QR")
                         .setMessage("Show this QR code to " + passenger)
                         .setView(ivQr)
                         .setPositiveButton("Done", null)
                         .show();
+
+                if (rideId != null) {
+                    db.collection("rides").document(rideId)
+                            .addSnapshotListener((doc, err) -> {
+                                if (doc != null && Boolean.TRUE.equals(doc.getBoolean("qrVerified"))
+                                        && !isFinishing() && qrDialog.isShowing()) {
+                                    qrDialog.dismiss();
+                                    new AlertDialog.Builder(this)
+                                            .setTitle("✅ Passenger Verified")
+                                            .setMessage("This is the right passenger (" + passenger + "). You can start the ride!")
+                                            .setPositiveButton("OK", null)
+                                            .show();
+                                }
+                            });
+                }
             } catch (Exception e) {
                 Toast.makeText(this, "Could not generate QR code", Toast.LENGTH_SHORT).show();
             }

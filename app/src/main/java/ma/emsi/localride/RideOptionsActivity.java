@@ -2,18 +2,18 @@ package ma.emsi.localride;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -40,10 +40,12 @@ public class RideOptionsActivity extends AppCompatActivity {
         TextInputEditText etPickup = findViewById(R.id.etPickup);
         TextInputEditText etDestination = findViewById(R.id.etDestination);
         TextView tvPrice = findViewById(R.id.tvPrice);
-        RadioGroup rgVehicles = findViewById(R.id.rgVehicles);
-        RadioButton rbMoto = findViewById(R.id.rbMoto);
-        RadioButton rbStandard = findViewById(R.id.rbStandard);
-        RadioButton rbComfort = findViewById(R.id.rbComfort);
+        MaterialCardView cardMoto = findViewById(R.id.cardMoto);
+        MaterialCardView cardStandard = findViewById(R.id.cardStandard);
+        MaterialCardView cardComfort = findViewById(R.id.cardComfort);
+        TextView tvMotoPrice = findViewById(R.id.tvMotoPrice);
+        TextView tvStandardPrice = findViewById(R.id.tvStandardPrice);
+        TextView tvComfortPrice = findViewById(R.id.tvComfortPrice);
 
         String pickup = getIntent().getStringExtra("pickup");
         String destination = getIntent().getStringExtra("destination");
@@ -58,29 +60,52 @@ public class RideOptionsActivity extends AppCompatActivity {
 
         boolean isIntercity = distanceKm > 30.0;
         if (isIntercity) {
-            rbMoto.setEnabled(false);
-            rbMoto.setText(String.format("Moto — Not available for intercity rides (%.0f km)", distanceKm));
+            cardMoto.setAlpha(0.5f);
+            tvMotoPrice.setText(String.format("Not available for intercity rides (%.0f km)", distanceKm));
         } else {
-            rbMoto.setText(String.format("Moto — Suggested: %d MAD (%.1f km)", motoPrice, distanceKm));
+            tvMotoPrice.setText(String.format("Suggested: %d MAD (%.1f km)", motoPrice, distanceKm));
         }
-        rbStandard.setText(String.format("Standard Car — Suggested: %d MAD (%.1f km)", standardPrice, distanceKm));
-        rbComfort.setText(String.format("Comfort Car — Suggested: %d MAD (%.1f km)", comfortPrice, distanceKm));
+        tvStandardPrice.setText(String.format("Suggested: %d MAD (%.1f km)", standardPrice, distanceKm));
+        tvComfortPrice.setText(String.format("Suggested: %d MAD (%.1f km)", comfortPrice, distanceKm));
 
         currentPrice = standardPrice;
         tvPrice.setText(currentPrice + " MAD");
 
-        rgVehicles.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == R.id.rbMoto && !isIntercity) {
-                selectedVehicle = "Moto";
-                currentPrice = motoPrice;
-            } else if (checkedId == R.id.rbStandard) {
-                selectedVehicle = "Standard Car";
-                currentPrice = standardPrice;
-            } else if (checkedId == R.id.rbComfort) {
-                selectedVehicle = "Comfort Car";
-                currentPrice = comfortPrice;
+        int selectedColor = ContextCompat.getColor(this, R.color.orange_primary);
+        int defaultColor = ContextCompat.getColor(this, R.color.border);
+
+        Runnable updateCardSelection = () -> {
+            cardMoto.setStrokeColor("Moto".equals(selectedVehicle) ? selectedColor : defaultColor);
+            cardMoto.setStrokeWidth("Moto".equals(selectedVehicle) ? 6 : 2);
+            cardStandard.setStrokeColor("Standard Car".equals(selectedVehicle) ? selectedColor : defaultColor);
+            cardStandard.setStrokeWidth("Standard Car".equals(selectedVehicle) ? 6 : 2);
+            cardComfort.setStrokeColor("Comfort Car".equals(selectedVehicle) ? selectedColor : defaultColor);
+            cardComfort.setStrokeWidth("Comfort Car".equals(selectedVehicle) ? 6 : 2);
+        };
+
+        cardMoto.setOnClickListener(v -> {
+            if (isIntercity) {
+                Toast.makeText(this, "Moto is not available for intercity rides (> 30 km)", Toast.LENGTH_SHORT).show();
+                return;
             }
+            selectedVehicle = "Moto";
+            currentPrice = motoPrice;
             tvPrice.setText(currentPrice + " MAD");
+            updateCardSelection.run();
+        });
+
+        cardStandard.setOnClickListener(v -> {
+            selectedVehicle = "Standard Car";
+            currentPrice = standardPrice;
+            tvPrice.setText(currentPrice + " MAD");
+            updateCardSelection.run();
+        });
+
+        cardComfort.setOnClickListener(v -> {
+            selectedVehicle = "Comfort Car";
+            currentPrice = comfortPrice;
+            tvPrice.setText(currentPrice + " MAD");
+            updateCardSelection.run();
         });
 
         MaterialButton btnDecrease = findViewById(R.id.btnDecreasePrice);

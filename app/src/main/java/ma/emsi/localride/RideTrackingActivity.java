@@ -62,6 +62,12 @@ public class RideTrackingActivity extends AppCompatActivity {
             result -> {
                 if (result.getContents() != null) {
                     if (expectedQrToken != null && expectedQrToken.equals(result.getContents().trim())) {
+                        String rideId = getIntent().getStringExtra("ride_id");
+                        if (rideId != null) {
+                            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                                    .collection("rides").document(rideId)
+                                    .update("qrVerified", true);
+                        }
                         Toast.makeText(this, "Driver verified! Enjoy your ride.", Toast.LENGTH_LONG).show();
                     } else {
                         new AlertDialog.Builder(this)
@@ -124,7 +130,7 @@ public class RideTrackingActivity extends AppCompatActivity {
         // Route line (track) between driver and passenger
         Polyline routeLine = new Polyline();
         routeLine.setPoints(Arrays.asList(driverStart, pickupPoint));
-        routeLine.getOutlinePaint().setColor(Color.parseColor("#1E3A5F"));
+        routeLine.getOutlinePaint().setColor(Color.parseColor("#1E88E5"));
         routeLine.getOutlinePaint().setStrokeWidth(9f);
         mapTracking.getOverlays().add(routeLine);
 
@@ -149,6 +155,20 @@ public class RideTrackingActivity extends AppCompatActivity {
 
         // Fetch real road route from OSRM and animate driver along it
         fetchDriverRoute(driverStart, pickupPoint, routeLine, driverMarker, tvTrackingStatus, btnScanQr);
+
+        if (rideId != null) {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("rides").document(rideId)
+                    .addSnapshotListener((doc, err) -> {
+                        if (doc != null && "COMPLETED".equals(doc.getString("status")) && !isFinishing()) {
+                            Toast.makeText(this, "Ride completed! Thank you for riding with LocalRide.", Toast.LENGTH_LONG).show();
+                            Intent intent = new Intent(RideTrackingActivity.this, HomeActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
+                    });
+        }
 
         btnScanQr.setOnClickListener(v -> openCameraForQr());
 

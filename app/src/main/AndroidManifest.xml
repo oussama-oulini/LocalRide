@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
 
     <application
@@ -29,59 +32,23 @@
         android:theme="@style/Theme.LocalRide">
         <activity
             android:name=".MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Safouane NAIM : mes écrans (LoginActivity = écran de lancement) -->
-        <activity
-            android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-<<<<<<< Updated upstream
-        <!-- Oussama OULINI : parcours passager -->
-        <activity android:name=".HomeActivity" android:exported="false" />
-        <activity android:name=".RideRequestActivity" android:exported="false" />
-        <activity android:name=".DriverOffersActivity" android:exported="false" />
-        <activity android:name=".VehicleChoiceActivity" android:exported="false" />
-        <activity android:name=".NegotiationActivity" android:exported="false" />
 
-        <!-- Nouamane Kharas : mes écrans -->
-=======
->>>>>>> Stashed changes
+        <!-- Safouane NAIM : mes écrans -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />
         <activity
-<<<<<<< Updated upstream
-            android:name=".ProfileActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CounterOfferActivity"
-            android:exported="false" />
-        <activity
-            android:name=".LiveTrackingActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".RideHistoryActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".DriverRequestsActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Safouane NAIM : scanner de QR code de ZXing, sans orientation imposée (paysage par défaut) -->
-        <activity
-            android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            tools:remove="android:screenOrientation" />
-=======
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
@@ -102,7 +69,33 @@
         <activity
             android:name=".DriverNavigationActivity"
             android:exported="false" />
->>>>>>> Stashed changes
+        <activity
+            android:name=".RideRequestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RideHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".VehicleChoiceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NegotiationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CounterOfferActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LiveTrackingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverRequestsActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            tools:remove="android:screenOrientation" />
     </application>
 
 </manifest>
