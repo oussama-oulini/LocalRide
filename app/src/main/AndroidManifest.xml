@@ -12,6 +12,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -37,6 +43,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+<<<<<<< Updated upstream
         <!-- Oussama OULINI : parcours passager -->
         <activity android:name=".HomeActivity" android:exported="false" />
         <activity android:name=".RideRequestActivity" android:exported="false" />
@@ -45,10 +52,13 @@
         <activity android:name=".NegotiationActivity" android:exported="false" />
 
         <!-- Nouamane Kharas : mes écrans -->
+=======
+>>>>>>> Stashed changes
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />
         <activity
+<<<<<<< Updated upstream
             android:name=".ProfileActivity"
             android:exported="false" />
         <activity
@@ -71,6 +81,28 @@
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             tools:remove="android:screenOrientation" />
+=======
+            android:name=".HomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RideOptionsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverOffersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RideTrackingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverOfferDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverNavigationActivity"
+            android:exported="false" />
+>>>>>>> Stashed changes
     </application>
 
 </manifest>

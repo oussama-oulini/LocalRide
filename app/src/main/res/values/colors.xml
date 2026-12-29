@@ -7,6 +7,7 @@
  - Nouamane KHARAS
 -->
 <resources>
+<<<<<<< Updated upstream
    <!-- Couleurs principales -->
     <color name="primary">#1F6F78</color>
     <color name="primary_dark">#14525A</color>
@@ -32,3 +33,13 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 </resources>
+=======
+    <color name="orange_primary">#FF6B00</color>
+    <color name="orange_dark">#E65100</color>
+    <color name="orange_light">#FFE0B2</color>
+    <color name="teal_accent">#00BFA5</color>
+    <color name="bg_warm">#FFF9F5</color>
+    <color name="text_dark">#1F2937</color>
+    <color name="white">#FFFFFF</color>
+</resources>
+>>>>>>> Stashed changes
