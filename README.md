@@ -1,88 +1,69 @@
-# LocalRide
+# 🚗 LocalRide
 
-LocalRide is a ride-hailing Android app for Marrakech. It connects passengers
-and drivers with a fare negotiation flow and real-time GPS tracking. The
-backend relies on Firebase: there is no server to host.
+**LocalRide** is a real-time ride-hailing Android application built for **Marrakech** and intercity travel across Morocco. It connects **passengers** and **drivers** through an interactive fare-negotiation flow, live OpenStreetMap road routing, and **QR code ride verification**—all powered by **Firebase Authentication** and **Cloud Firestore** with zero paid map APIs.
 
-> **Status:** the 12 screens and their navigation are in place and currently run
-> on mock data. The Firebase and map integration is in progress.
+---
 
-## Features
+## ✨ Key Features
 
-- Registration and login for passengers and drivers
-- Ride requests with vehicle choice and price calculation
-- Price adjustment between 70% and 150% of the reference price
-- Driver offers, accepted or refused by the passenger
-- Live ride tracking and vehicle check by QR code
-- Ride history, ratings and profile management
+### 🙋 Passenger Experience
+- **Smart Destination Search**: Type any place and get instant, location-biased suggestions using the free **Photon** (`photon.komoot.io`) geocoding API.
+- **Live GPS & Real Road Routing**: Tracks your current GPS position on an interactive **OSMDroid** map and draws the real driving route via **OSRM** (`router.project-osrm.org`), displaying the exact distance in **km**.
+- **Distance-Based Pricing & Vehicle Choice**: Choose between **🏍️ Moto** (`2.5 MAD/km`), **🚗 Standard Car** (`4.5 MAD/km`), and **🚙 Comfort Car** (`6.5 MAD/km`), adjust your offer with `-` / `+`, and automatically restrict **Moto** on intercity trips (`> 30 km`).
+- **Live Driver Offers**: Watch incoming driver offers appear in real time and accept or decline them.
+- **Live Driver Tracking & QR Verification**: Follow the driver's Moto/Car icon approaching your pickup along the real road route, cancel with confirmation if needed, and scan the driver's **QR code** upon arrival to verify you have the right driver.
 
-The app has 12 activities in total. `LoginActivity` is the launcher activity.
+### 🚖 Driver Experience
+- **Online / Offline Mode**: Toggle availability from the top bar and view nearby `SEARCHING` ride requests in real time.
+- **Smart Filtering**: Automatically filters requests by the driver's **Vehicle Type** (`Car` vs `Moto`) and **City** so drivers only see relevant rides.
+- **Fare Negotiation**: Review the passenger's route and distance, adjust your counter-offer (`-` / `+` MAD), and wait for the passenger's acceptance.
+- **Pickup Navigation & QR Code**: Follow the route to the passenger, display a unique scannable **QR code** (`LOCALRIDE:<rideId>:<price>`), receive instant confirmation once the passenger scans it, and mark the ride as **Completed**.
 
-## Tech stack
+### 👤 Shared Features
+- **RBAC Authentication**: Single login screen that routes users automatically to `HomeActivity` (`ROLE_PASSENGER`) or `DriverHomeActivity` (`ROLE_DRIVER`) based on their Firestore role.
+- **Editable Profile**: Update your name, phone, city, country, and (for drivers) vehicle type (`Car` / `Moto`) directly in Firestore.
+- **Per-User Ride History**: View your own past and active rides in clean, color-coded cards.
 
-- Java and XML layouts
-- Android Studio (minimum Android SDK: 24)
-- Firebase Authentication and Cloud Firestore (free Spark plan, without Cloud
-  Functions or Cloud Storage)
-- OpenStreetMap with osmdroid for the map (free, no API key)
-- Android `LocationManager` for the driver's GPS position
-- ZXing for the QR code
+---
 
-## Team
+## 🛠️ Tech Stack
 
-- Oussama OULINI
-- Safouane NAIM
-- Youness BOUSWIR
-- Nouamane KHARAS
+| Layer | Technology |
+| --- | --- |
+| **Mobile** | Android (Java, XML, Material 3 — Orange & Teal theme, minSdk 24) |
+| **Maps & Routing** | **OSMDroid** (`6.1.18`), **Photon** (autocomplete), **OSRM** (driving routes) |
+| **QR Code** | **ZXing Android Embedded** (`4.3.0`) |
+| **Backend & Auth** | **Firebase Authentication** (Email/Password) & **Cloud Firestore** |
 
-## Run locally
+---
 
-### Prerequisites
+## 🚀 Setup & Run Locally
 
-- Android Studio with the Android SDK
-- An Android phone or emulator (minimum Android version: API 24)
+1. **Clone the repository** and open the `LocalRide` folder in **Android Studio**.
+2. **Configure Firebase**:
+   - Create a project in [Firebase Console](https://console.firebase.google.com/) and register an Android app with package name `ma.emsi.localride`.
+   - Download `google-services.json` and place it in `app/google-services.json`.
+   - Enable **Email/Password** under **Authentication → Sign-in method**.
+   - Create a **Cloud Firestore** database (start in test mode for development).
+3. **Sync & Run**:
+   - Click **Sync Now** in Android Studio, connect your Android phone (with USB Debugging enabled) or start an emulator, and click **Run**.
 
-### Configure Firebase
+---
 
-`google-services.json` is not in Git. Ask Safouane for it and place it at
-`app/google-services.json`. The project compiles without it (as in CI), but
-Firebase features then fail at runtime.
+## 📱 Testing the Full Flow (Two Phones or Phone + Emulator)
 
-The Firestore security rules are in `firestore.rules`. After a change, publish
-them in the Firebase console (Firestore > Rules).
+1. Install the app on **Phone 1** and **Phone 2** (same APK).
+2. On **Phone 1**, register as **Passenger**; on **Phone 2**, register as **Driver** (choose `Car` or `Moto` and your city).
+3. **Phone 1** searches a destination → **Request Ride** → **Find Drivers**.
+4. **Phone 2** sees the request → **View & Send Offer** → **Send Offer**.
+5. **Phone 1** taps **Accept** → live tracking starts.
+6. **Phone 2** taps **Show QR Code to Passenger**, and **Phone 1** scans it with **Scan QR Code**!
 
-### Run the app
+---
 
-1. On the phone, enable Developer options and USB debugging, then connect it to
-   your computer by USB and accept the debugging authorization prompt.
-2. Open the project in Android Studio, select the device, and run the app.
+## 👥 Team (Groupe 12 – EMSI, 4ᵉ année IIR)
 
-Never commit an API key or any other secret.
-
-## Generate a debug APK
-
-From the project root, run:
-
-```sh
-./gradlew assembleDebug
-```
-
-On Windows, run `gradlew.bat assembleDebug`. The APK is generated at
-`app/build/outputs/apk/debug/app-debug.apk`.
-
-## Project structure
-
-```text
-app/       Android application (Java and XML)
-docs/      Contributor workflow and project guidance
-```
-
-## Contributing
-
-We use Trunk-Based Development: keep `main` buildable, work in short-lived
-branches, and merge small reviewed pull requests after CI passes. See
-[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for the team workflow.
-
-## CI
-
-[![CI](https://github.com/oussama-oulini/LocalRide/actions/workflows/ci.yml/badge.svg)](https://github.com/oussama-oulini/LocalRide/actions/workflows/ci.yml)
+- **Oussama OULINI**
+- **Safouane NAIM**
+- **Youness BOUSWIR**
+- **Nouamane KHARAS**

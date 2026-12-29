@@ -1,280 +1,148 @@
-/*
- * Projet : LocalRide
- * Fichier : RegisterActivity.java
- * Description : Inscription d'un nouvel utilisateur (passager ou chauffeur) avec validation des champs
- * Responsable(s) :
- * - Kharas Nouamane
- */
 package ma.emsi.localride;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Patterns;
-import android.view.MenuItem;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.lifecycle.ViewModelProvider;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
 import java.util.Map;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText etLastName, etFirstName, etEmail, etPhone, etPassword, etConfirmPassword;
-    private EditText etSeats, etPlate;
-    private RadioGroup rgRole;
-    private LinearLayout layoutDriver;
-    private Spinner spVehicleType;
-    private CheckBox cbTerms, cbShowPasswords;
-    private Button btnRegister;
-    private TextView tvGoLogin;
-    private ProgressBar pbRegister;
-
-    private Registration registration;
-
-    /** Actif pendant l'inscription : quitter l'écran laisserait un compte sans profil. */
-    private final OnBackPressedCallback blockBack = new OnBackPressedCallback(false) {
-        @Override
-        public void handleOnBackPressed() { }
-    };
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
-
-        // Toolbar avec bouton retour
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
-        initViews();
-        initVehicleSpinner();
-        initListeners();
-        updateDriverSection();
-
-        getOnBackPressedDispatcher().addCallback(this, blockBack);
-        registration = new ViewModelProvider(this).get(Registration.class);
-        registration.getState().observe(this, this::showState);
-    }
-
-    private void initViews() {
-        etLastName = findViewById(R.id.etLastName);
-        etFirstName = findViewById(R.id.etFirstName);
-        etEmail = findViewById(R.id.etEmail);
-        etPhone = findViewById(R.id.etPhone);
-        etPassword = findViewById(R.id.etPassword);
-        etConfirmPassword = findViewById(R.id.etConfirmPassword);
-        rgRole = findViewById(R.id.rgRole);
-        layoutDriver = findViewById(R.id.layoutDriver);
-        spVehicleType = findViewById(R.id.spVehicleType);
-        etSeats = findViewById(R.id.etSeats);
-        etPlate = findViewById(R.id.etPlate);
-        cbTerms = findViewById(R.id.cbTerms);
-        cbShowPasswords = findViewById(R.id.cbShowPasswords);
-        btnRegister = findViewById(R.id.btnRegister);
-        tvGoLogin = findViewById(R.id.tvGoLogin);
-        pbRegister = findViewById(R.id.pbRegister);
-    }
-
-    /** Remplit le Spinner avec les types de véhicule (ArrayAdapter sur un tableau de ressources). */
-    private void initVehicleSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.vehicle_types, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spVehicleType.setAdapter(adapter);
-    }
-
-    private void initListeners() {
-        // Affiche ou masque la section "véhicule" selon le rôle choisi
-        rgRole.setOnCheckedChangeListener((group, checkedId) -> updateDriverSection());
-
-        btnRegister.setOnClickListener(v -> attemptRegister());
-        cbShowPasswords.setOnCheckedChangeListener((button, isChecked) -> {
-            PasswordVisibility.setVisible(etPassword, isChecked);
-            PasswordVisibility.setVisible(etConfirmPassword, isChecked);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.register_root), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
         });
 
-        // Retour à l'écran de connexion
-        tvGoLogin.setOnClickListener(v -> finish());
-    }
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    private boolean isDriverSelected() {
-        return rgRole.getCheckedRadioButtonId() == R.id.rbChauffeur;
-    }
+        MaterialCardView cardPassenger = findViewById(R.id.cardSignupPassenger);
+        MaterialCardView cardDriver = findViewById(R.id.cardSignupDriver);
+        View llDriverExtra = findViewById(R.id.llDriverExtra);
+        android.widget.RadioGroup rgDriverVehicle = findViewById(R.id.rgDriverVehicle);
+        TextInputEditText etDriverCity = findViewById(R.id.etDriverCity);
+        final boolean[] isDriverSelected = {false};
+        int selectedColor = ContextCompat.getColor(this, R.color.orange_primary);
+        int defaultColor = ContextCompat.getColor(this, R.color.border);
 
-    private void updateDriverSection() {
-        layoutDriver.setVisibility(isDriverSelected() ? View.VISIBLE : View.GONE);
-    }
+        cardPassenger.setOnClickListener(v -> {
+            isDriverSelected[0] = false;
+            llDriverExtra.setVisibility(View.GONE);
+            cardPassenger.setStrokeColor(selectedColor);
+            cardPassenger.setStrokeWidth(6);
+            cardDriver.setStrokeColor(defaultColor);
+            cardDriver.setStrokeWidth(2);
+        });
+        cardDriver.setOnClickListener(v -> {
+            isDriverSelected[0] = true;
+            llDriverExtra.setVisibility(View.VISIBLE);
+            cardDriver.setStrokeColor(selectedColor);
+            cardDriver.setStrokeWidth(6);
+            cardPassenger.setStrokeColor(defaultColor);
+            cardPassenger.setStrokeWidth(2);
+        });
+        TextInputEditText etFullName = findViewById(R.id.etFullName);
+        TextInputEditText etRegEmail = findViewById(R.id.etRegEmail);
+        TextInputEditText etPhone = findViewById(R.id.etPhone);
+        TextInputEditText etRegPassword = findViewById(R.id.etRegPassword);
+        MaterialButton btnRegister = findViewById(R.id.btnRegister);
+        ProgressBar pbRegister = findViewById(R.id.pbRegister);
+        MaterialButton btnBackToLogin = findViewById(R.id.btnBackToLogin);
 
-    @Override
-    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
-        super.onRestoreInstanceState(savedInstanceState);
-        updateDriverSection(); // après rotation de l'écran
-    }
+        btnRegister.setOnClickListener(v -> {
+            String name = etFullName.getText() != null ? etFullName.getText().toString().trim() : "";
+            String email = etRegEmail.getText() != null ? etRegEmail.getText().toString().trim() : "";
+            String phone = etPhone.getText() != null ? etPhone.getText().toString().trim() : "";
+            String password = etRegPassword.getText() != null ? etRegPassword.getText().toString().trim() : "";
 
-    /** Valide le formulaire puis crée le compte et le profil dans Firebase. */
-    private void attemptRegister() {
-        String lastName = etLastName.getText().toString().trim();
-        String firstName = etFirstName.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
-        String phone = etPhone.getText().toString().trim().replace(" ", "");
-        String password = etPassword.getText().toString();
-        String confirm = etConfirmPassword.getText().toString();
-
-        View firstInvalid = null;
-
-        if (lastName.isEmpty()) {
-            etLastName.setError(getString(R.string.error_required));
-            firstInvalid = etLastName;
-        }
-        if (firstName.isEmpty()) {
-            etFirstName.setError(getString(R.string.error_required));
-            if (firstInvalid == null) firstInvalid = etFirstName;
-        }
-        if (email.isEmpty()) {
-            etEmail.setError(getString(R.string.error_required));
-            if (firstInvalid == null) firstInvalid = etEmail;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.error_email));
-            if (firstInvalid == null) firstInvalid = etEmail;
-        }
-        if (phone.isEmpty()) {
-            etPhone.setError(getString(R.string.error_required));
-            if (firstInvalid == null) firstInvalid = etPhone;
-        } else if (!phone.matches("^(0|\\+212)[5-7][0-9]{8}$")) {
-            etPhone.setError(getString(R.string.error_phone));
-            if (firstInvalid == null) firstInvalid = etPhone;
-        }
-        if (password.isEmpty()) {
-            etPassword.setError(getString(R.string.error_required));
-            if (firstInvalid == null) firstInvalid = etPassword;
-        } else if (password.length() < 6) {
-            etPassword.setError(getString(R.string.error_password_length));
-            if (firstInvalid == null) firstInvalid = etPassword;
-        }
-        if (!confirm.equals(password)) {
-            etConfirmPassword.setError(getString(R.string.error_password_match));
-            if (firstInvalid == null) firstInvalid = etConfirmPassword;
-        }
-
-        // Champs propres au chauffeur
-        if (isDriverSelected()) {
-            String seats = etSeats.getText().toString().trim();
-            String plate = etPlate.getText().toString().trim();
-            if (!seats.matches("[1-8]")) {
-                etSeats.setError(getString(R.string.error_seats));
-                if (firstInvalid == null) firstInvalid = etSeats;
-            }
-            if (plate.isEmpty()) {
-                etPlate.setError(getString(R.string.error_required));
-                if (firstInvalid == null) firstInvalid = etPlate;
-            }
-        }
-
-        if (firstInvalid != null) {
-            firstInvalid.requestFocus();
-            return;
-        }
-
-        if (!cbTerms.isChecked()) {
-            Toast.makeText(this, R.string.error_terms, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        Map<String, Object> profile = isDriverSelected()
-                ? Registration.driverProfile(firstName, lastName, email, phone,
-                        spVehicleType.getSelectedItem().toString(), etPlate.getText().toString().trim())
-                : Registration.passengerProfile(firstName, lastName, email, phone);
-        registration.register(email, password, profile);
-    }
-
-    // ------------------------------------------------------------------ Résultat de l'inscription
-
-    private void showState(Registration.State state) {
-        setLoading(state == Registration.State.LOADING);
-        switch (state) {
-            case IDLE:
-            case LOADING:
+            if (name.isEmpty() || email.isEmpty() || phone.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_SHORT).show();
                 return;
-            case SUCCESS:
-                openLogin();
+            }
+            if (password.length() < 6) {
+                Toast.makeText(this, "Password must be at least 6 characters.", Toast.LENGTH_SHORT).show();
                 return;
-            case ERROR_EMAIL_EXISTS:
-                showFieldError(etEmail, R.string.error_email_exists);
-                break;
-            case ERROR_EMAIL:
-                showFieldError(etEmail, R.string.error_email);
-                break;
-            case ERROR_PASSWORD:
-                showFieldError(etPassword, R.string.error_password_weak);
-                break;
-            case ERROR_NETWORK:
-                showMessage(R.string.login_error_network);
-                break;
-            case ERROR_TOO_MANY:
-                showMessage(R.string.login_error_too_many);
-                break;
-            case ERROR_PROFILE:
-                showMessage(R.string.register_error_profile);
-                break;
-            default:
-                showMessage(R.string.register_error_generic);
-                break;
-        }
-        registration.errorShown();
-    }
+            }
 
-    private void showFieldError(EditText field, @StringRes int message) {
-        field.setError(getString(message));
-        field.requestFocus();
-    }
+            boolean isDriver = isDriverSelected[0];
+            String role = isDriver ? "ROLE_DRIVER" : "ROLE_PASSENGER";
 
-    private void showMessage(@StringRes int message) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
-    }
+            btnRegister.setEnabled(false);
+            btnRegister.setText("");
+            pbRegister.setVisibility(View.VISIBLE);
 
-    /** Affiche la progression et bloque l'e-mail, les boutons et le retour pendant un appel à Firebase. */
-    private void setLoading(boolean loading) {
-        pbRegister.setVisibility(loading ? View.VISIBLE : View.GONE);
-        etEmail.setEnabled(!loading); // relu par openLogin
-        btnRegister.setEnabled(!loading);
-        tvGoLogin.setEnabled(!loading);
-        blockBack.setEnabled(loading);
-    }
+            auth.createUserWithEmailAndPassword(email, password)
+                    .addOnSuccessListener(result -> {
+                        String uid = result.getUser().getUid();
+                        Map<String, Object> user = new HashMap<>();
+                        user.put("name", name);
+                        user.put("email", email);
+                        user.put("phone", phone);
+                        user.put("role", role);
+                        if (isDriver) {
+                            String vType = (rgDriverVehicle.getCheckedRadioButtonId() == R.id.rbDriverMoto) ? "Moto" : "Car";
+                            String city = etDriverCity.getText() != null ? etDriverCity.getText().toString().trim() : "Marrakech";
+                            user.put("vehicleType", vType);
+                            user.put("city", city.isEmpty() ? "Marrakech" : city);
+                        }
 
-    /** Retour à l'écran de connexion avec l'e-mail du nouveau compte. */
-    private void openLogin() {
-        showMessage(R.string.register_success);
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.putExtra(Constants.EXTRA_EMAIL, etEmail.getText().toString().trim());
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
+                        db.collection("users").document(uid).set(user)
+                                .addOnSuccessListener(unused -> {
+                                    Toast.makeText(this, "Welcome to LocalRide, " + name + "!", Toast.LENGTH_SHORT).show();
+                                    Class<?> target = isDriver ? DriverHomeActivity.class : HomeActivity.class;
+                                    Intent intent = new Intent(RegisterActivity.this, target);
+                                    intent.putExtra("user_email", email);
+                                    startActivity(intent);
+                                    finishAffinity();
+                                })
+                                .addOnFailureListener(e -> {
+                                    btnRegister.setEnabled(true);
+                                    btnRegister.setText("Register");
+                                    pbRegister.setVisibility(View.GONE);
+                                    Toast.makeText(this, "Could not complete registration. Please try again.", Toast.LENGTH_LONG).show();
+                                });
+                    })
+                    .addOnFailureListener(e -> {
+                        btnRegister.setEnabled(true);
+                        btnRegister.setText("Register");
+                        pbRegister.setVisibility(View.GONE);
+                        String msg = "Unable to create account. Check your internet connection.";
+                        if (e instanceof FirebaseAuthUserCollisionException) {
+                            msg = "This email is already registered. Try signing in.";
+                        } else if (e instanceof FirebaseAuthWeakPasswordException) {
+                            msg = "Password is too weak. Use at least 6 characters.";
+                        } else if (e instanceof FirebaseAuthInvalidCredentialsException) {
+                            msg = "Please enter a valid email address.";
+                        }
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    });
+        });
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) { // flèche retour de la Toolbar
-            if (!blockBack.isEnabled()) finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+        btnBackToLogin.setOnClickListener(v -> finish());
     }
 }

@@ -1,81 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
- Projet : LocalRide
- Fichier : activity_driver_offers.xml
- Description : Liste des offres des chauffeurs
- Responsable(s) :
- - Oussama OULINI
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/driver_offers_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="20dp"
+    tools:context=".DriverOffersActivity">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        style="@style/Widget.LocalRide.Toolbar"
-        app:title="@string/offers_title" />
+    <TextView
+        android:id="@+id/tvSearchingTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Waiting for driver offers..."
+        android:textColor="@color/text_dark"
+        android:textSize="22sp"
+        android:textStyle="bold" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            style="@style/TextAppearance.LocalRide.Title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/offers_heading" />
-
-        <TextView
-            style="@style/TextAppearance.LocalRide.Body"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/offers_subtitle" />
-
-        <TextView
-            android:id="@+id/tvOfferRoute"
-            style="@style/TextAppearance.LocalRide.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <ListView
-            android:id="@+id/lvDriverOffers"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="16dp"
-            android:layout_weight="1"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="12dp"
-            android:listSelector="@android:color/transparent"
-            android:scrollbarStyle="outsideOverlay" />
-
-        <TextView
-            android:id="@+id/tvOffersEmpty"
-            style="@style/TextAppearance.LocalRide.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="16dp"
-            android:text="@string/offers_empty"
-            android:visibility="gone" />
-    </LinearLayout>
-
-    <FrameLayout
+    <com.google.android.material.card.MaterialCardView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
-        android:padding="16dp">
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="16dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="3dp">
 
-        <Button
-            android:id="@+id/btnCancelRequest"
-            style="@style/Widget.LocalRide.Button.Outline"
-            android:text="@string/offers_cancel" />
-    </FrameLayout>
+        <TextView
+            android:id="@+id/tvRouteSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="14dp"
+            android:textColor="@color/text_dark"
+            android:textSize="14sp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <ProgressBar
+        android:id="@+id/progressSearching"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/llOffersContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancelSearch"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Cancel Request" />
+
 </LinearLayout>
